@@ -1,0 +1,227 @@
+// Understands a spoken answer without AI, and knows when it doesn't.
+// It is sure only when it recognises every word. Anything else goes to the AI reader, or is asked again:
+// "2022, no no, 2023" or "Rekha's husband died, she is fine" must never be taken down wrongly.
+(function (g) {
+  'use strict';
+  const VV = (g.VV = g.VV || {});
+  const W = VV.words;
+  const set = (s) => new Set(W.norm(s).split(/\s+/).filter(Boolean));
+
+  // ---- things people say instead of answering ------------------------------
+  // Text reaches these through words.js: no nukta, no punctuation, Hindi typed in English letters already in Devanagari.
+  const AGAIN = /(फिर से|फेर से|फेरो से|दोबारा|दुबारा|एक बार और|एक बेर|फेनु|फेर) (बोल|बता|कह|पूछ|सुना|दोहरा|पूछू)|क्या (कहा|बोला|बोले|पूछा|पूछे|पूछ रहे)|(सुनाई|समझ) (नहीं|नही|में नहीं|ना)|नहीं सुना|दोहरा| repeat | say (it |that |the question )?(once )?(again|more) | once more | come again | pardon | what did (you|u) (say|ask) | what was the question | (didn t|did not|couldn t|can t|not) (hear|catch|get|understand|follow|hearing) (you|it|that|the question|properly) /;
+  // Who gets how much, however it is put. Any talk of shares counts, because this is never answered here.
+  const SHARES = /हिस्स|बखरा|हिस्सेदार|(कितना|कितनी|कितने|क्या|केतना|कतेक) (जमीन |खेत |कट्ठा |बीघा |धुर |एकड |पैसा |रुपया )?(मिल|भेट|आएग|बनेग|बनता|पडेग)|(किसको|किसे|हमको|हमें|मुझे|मुझको|उसको|उनको|हमरा|हमरा के|बहन को|बेटी को) (क्या|कितना|कितनी|केतना|भी मिल|कुछ मिल|मिल)|हक (कितना|कितनी|बनता|मिल|है|होगा)|(मेरा|हमारा|उसका|किसका|बहन का) (कितना|क्या|भी) (हक|बनता|होगा)|(आधा|बराबर) (आधा )?(मिल|बंट|होगा)|(जमीन|खेत) (भी |तो )?(मिल|देना पड|देनी पड|देंगे)|(बंटवारा|बटवारा) (कैसे|कितना|कब|होगा|करेंगे|किस)|कैसे (बंट|बांट)| shares? | how much | (my|our|her|his|their|equal) (portion|percentage|part of the land) | who (gets|will get|inherits|will inherit) | (will|do|does|can|should) (i|we|she|he|they|my sister|the sisters) (also |even )?(get|inherit|receive) | what (will|do|would) (i|we|she|he|they) (get|inherit|receive) | (divided?|division|split) (between|among|equally|of) /;
+  const LEAVE = /नाम (मत|नहीं|नही|न|ना|जिन|जनि) (लिख|जोड|डाल|रख|दे)|नाम (हटा|काट|छोड|रहने)|(लिखने|जोडने|डालने|नाम|लिखवाने) (की|के) (कोई |क्या |कवनो )?जरूरत|(मत|जिन|जनि) (लिख|जोड|डाल)|(नहीं|नही|ना) (लिखवा|लिखना|लिखिए|लिखो|जोडना|जोडिए)| (don t|dont|do not|no need to|needn t|need not|not|never|shouldn t|should not) (you )?(have to |need to )?(write|add|include|put|list|mention|count) | leave (her|him|them|it|\S+) (name )?(out|off) | without (her|his|their) name | (remove|delete|cut|drop|skip) (her|his|their|\S+ s) name | keep (her|him|them|\S+) (out|off) /;
+  const DONT_KNOW = /(पता|मालूम|याद|ध्यान|इयाद|मोन|खियाल) (तो |ही |कुछ |भी )?(नहीं|नही|नइखे|नै|नहि|ना)|(नहीं|नही|नइखे|नै|नहि|ना) (पता|मालूम|याद|इयाद|मोन|बुझल)|भूल ग|भुला ग|बिसरि ग|क्या पता|का पता|कौन जाने|छोडिए|छोड दो|छोड दीजिए|छोडो|रहने दीजिए|आगे बढ|अगला सवाल| (don t|dont|do not|didn t|can t|cannot|can not|couldn t) (really |exactly )?(know|remember|recall|say) | not (sure|known) | no (idea|clue) | (i )?forg(e|o)t | forgotten | who knows | skip | next question /;
+  const RELATIVE = / (पति|पत्नी|घरवाली|मेहरारू|मरद|बेटा|बेटे|बेटी|बेटियां|बच्चे|बच्चा|भाई|बहन|सास|ससुर|दामाद|बहू|जीजा|देवर|ननद|नाती|पोता|husband|wife|son|sons|daughter|daughters|child|children|kids|brother|sister|mother|father|in law|uncle|aunt|cousin) /; // "Rekha's husband died" is not about Rekha
+  const CHAT = / (सुन|सुनि|सुनत|रुकिए|रुको|रुक|जरा|पानी|चाय|मिनट|listening|wait|minute|hold|water) /;
+  const FIXED = /नहीं नहीं|नही नही|ना ना|नै नै|अरे नहीं|माफ|सॉरी| sorry | no no | wait | i mean | i meant | rather | मतलब /; // changing their mind halfway
+
+  // ---- words that change nothing -------------------------------------------
+  const PLAIN = set(`हां हं हा जी हंजी अरे तो त ना न नहीं नही नाहीं नाहि नहि नै नइखे नइखन कोई कवनो कउनो केओ कोनो कुछ किछु ऐसा ऐसी ऐसे अइसन एहन बात कभी कबो कहियो भी ही है हैं हैगा बा बाडे बाडी बाडें बानी अछि छथि छै छनि था थी थे
+    रहल रहे रहली रहनि रहथि हो हुई हुआ हुए भइल भेल सब सभी सबे सभ सारे दोनों दुनू दूनो दुनो ठीक ठीके सही सहिये बिल्कुल बिलकुल एकदम पक्का अभी अब लोग यही यहे ये इहे एतने इतने इतनी बस और अउर आउर आओर सिर्फ केवल खाली गो ठो टा बाबू बेटा भैया साहब सर मैडम मैम यार भई ह हऽ हवे हवें हइ हई बाटे बाडन होगी होगा होंगे अपने हमारे यहां
+    yes yeah yep ya no nope not nothing never none nobody any anything anyone like that this these those there it is are was were they she he both all of them only just ok okay fine sir beta so far as such at the a and r u ur yaar yar bro dude man madam didn doesn don isn wasn t s didnt also really absolutely totally definitely sure course ofcourse obviously problem issue issues`);
+  const TOPIC = {
+    dispute: set('झगडा झगड़ा मुकदमा विवाद केस कोर्ट कचहरी लफडा झंझट जमीन खेत पर को लेकर चल रहा चलत चलि हमारे घर में मे परिवार के बीच किसी से का dispute quarrel fight case court problem issue land family between us on over going pending in our'),
+    will: set('वसीयत वसियत विल कागज लिखी लिखा लिखे लिख के कर करके किए किये की छोडी छोडे बनाई बनाए बनवाई बनवाए की का बाबूजी पिताजी दादाजी उन्होंने ने गए गये हमारे will paper wrote written write left leave made make he father did my our papa ever'),
+    marriages: set('शादी बियाह बिआह ब्याह बियाहे विवाह गोद लिया लिए ली बच्चा दूसरी दूसरा एक की का उनकी उन्होंने बाबूजी पिताजी ने को marriage married marry wife adopted adopt adoption child one once twice second his he father my did papa time'),
+    check: set('गलती गलत नाम कमी दिक्कत correct right names name mistake wrong mistakes everything everyone r got you perfect'),
+    adult: set('उम्र बालिग बडी बडे बडा गई गए गइल चुकी चुके साल से ऊपर ज्यादा शादीशुदा older grown up adult above more than eighteen major plus something around about like lol ofc s उसकी उसका उनकी उनका हो'),
+    alive: set('जीवित जिंदा जिन्दा जीयत जियत जिबैत जानी जने जन लोग सलामत कुशल मजे में alive living well healthy good here with us still'),
+    daughters: set('बेटी बेटियां बेटियों लडकी लडकियां बहन बहिन बिटिया दो दू तीन एक थी इनके इसके अलावा सिवाय और दूसरी daughter daughters girl girls sister sisters two three one other another more else we have had childhood baby small died बचपन में छोटी छोटे में पैदा होते गुजर गई मर गुजरी इन दोनों'),
+    child: set('भाई बहन बहिन भाय बेटा बेटे बेटी बच्चे बच्चा हम हैं कुल उसमें जिसमें में से total including brothers sisters brother sister children we are have in total else other others more'),
+    family: set('पत्नी पति बच्चे बच्चा बेटा बेटी बेटे बेटियां शादी शादीशुदा घरवाली मेहरारू wife husband children child son daughter sons daughters married unmarried kids family had has have'),
+    nextgen: set('जोडना जोडिए जोड दीजिए बच्चों के नाम लिख लिखिए add them please names children do'),
+    over: set('बच्चे भाई बहन children right correct'),
+  };
+  const NAMING = set(`छूट छुट वाली वाला मम्मी मम्मा mummy mum mama daddy papa ह हऽ हवे हई बाटे आउर नइखी पिताजी पिता बाबूजी बाबुजी बाउजी अब्बा अम्मा अम्मी मां माताजी माता माई मइया दादा दादाजी दादी दादीजी नाना नानाजी नानी चाचा चाचाजी चाची ताऊ ताया ताई काका काकी बुआ फुआ फूफा मामा मामी मौसी मौसा ससुर सास जेठ देवर ननद पापा
+    अरे हां हं हा जी हंजी तो त वो वह ऊ उ ये यह उसका उसकी उसके उनका उनकी उनके ओकर ओकरा उनकर हुनकर इसका इसकी इनका इनकी जिसका जिनका नाम नांव है हैं बा अछि छथि छनि था थी थे रहल रहे रहली रहनि एक और एगो एकटा दूसरा दूसरी दूसरे तीसरा तीसरी
+    सबसे छोटी छोटा छोटे बडी बडा बडे छोटकी छोटका बडकी बडका बीच बीचवाली मझली मझला मंझली मंझला मझिली मझिला सगी सगा अपनी अपना बहन बहिन बहनें भाई भाय भइया बेटी बेटा बेटे बेटियां बेटवा लडकी लडका पुत्र पुत्री पत्नी पति घरवाली घरवाला मेहरारू मरद बहू
+    मेरी मेरा मेरे हमारी हमारा हमारे हमार हमर हम मैं का की के को पर भी ही फिर बाद शादीशुदा पांचवां पांचवीं पांचवी पांचवें चौथा चौथी पहला पहली स्व स्वर्गीय श्री श्रीमती गुजर गए गई गया गइली गइलें गये देहांत हो निधन स्वर्गवास अब नहीं नही रहे रही रहा रहीं
+    father mother mom dad oh yes yeah the a an is was were are my our his her their it s name named called and then also youngest eldest elder younger older oldest middle another other one more real own late sister sisters brother brothers daughter daughters son sons girl boy wife husband
+    married died dead expired passed away no longer living alive she he they who fifth fourth sixth first second third old years year age aged साल बरस`);
+
+  const FORGET = set('ask me later check will tell let be रहने दीजिए दो बाद में पूछकर पूछ बताएंगे बताऊंगा बताऊंगी पता मालूम याद इयाद मोन ध्यान खियाल भूल भुला बिसरि गए गया गई गइल गेल छोडिए छोडो आगे बढिए अगला सवाल don t dont know do remember recall sure idea clue i forgot forget forgotten can cannot skip next question who knows really exactly मुझे हमें हमको मैं हम मेरे को ठीक से सँ साल नाम उनका उनकी उसका उसकी कब कितने कितना किस क्या year name exact his her');
+  // None of these can be a name.
+  for (const w of [...PLAIN, ...NAMING, ...FORGET, ...TOPIC.dispute, ...TOPIC.marriages, ...TOPIC.check, ...TOPIC.adult, ...set('आउर नइखी मुदा जे सँ से तऽ ई ओ हमहूं कि मगर उमेर उमिर कम करीब लगभग शायद अंदाज')]) W.STOP.add(w);
+
+  const known = (t) => W.numbers(t).length > 0;
+  const only = (text, ...sets) => W.split(text).every((t) => sets.some((s) => s && s.has(t)) || known(t));
+  const mentions = (nm, s) => W.split(nm).some((w) => s.some((t) => t === w || (t.startsWith(w) && t.length - w.length < 3)));
+  const YES1 = / (हां|हं|yes|yeah|yep) /; // said in so many words, not just "है"
+  // "No… yes" is a change of mind. "हाँ, कोई झगड़ा नहीं" is simply a no.
+  const flips = (s) => { const n = s.search(W.NO), y = s.search(YES1); return n >= 0 && y > n; };
+
+  const turns = (s) => { const n = s.search(W.NO), b = s.slice(Math.max(n, 0)).search(/ (पर|लेकिन|मगर|मुदा|बाकिर|but|though|however) /); return b >= 0; };
+  const mixed = (text, topic) => {
+    const part = String(text).normalize('NFC').split(/[,।;.]|\s(?:और|and|aur)\s/).filter((x) => x.trim()), no = part.filter((x) => W.NO.test(W.line(x)));
+    return no.length > 0 && part.some((x) => !W.NO.test(W.line(x)) && !/ (एक ही|एके|बस|सिर्फ|केवल|यही|only|just|once|सही|ठीक|fine|right|correct|living|alive|जिंदा|जीवित) /.test(W.line(x)) && W.split(x).some((w) => topic && topic.has(w) && !PLAIN.has(w)));
+  };
+  // Someone else on the tree is named: "महेश का चार है", "गीता तो पैंतीस की है".
+  const someoneElse = (c, ids, t) => VV.live(c).some((p) => !ids.includes(p.id) && ((p.name && mentions(p.name.split(' ')[0], t)) || (p.latin && mentions(p.latin.split(' ')[0], t))));
+
+  // Names are safe when every other word is a kin word or the like, and each name stands together in one piece.
+  function cleanNames(text, ps) {
+    if (!ps.length || ps.some((p) => p.name.split(' ').length > 3) || FIXED.test(W.line(text))) return false;
+    const names = new Set(ps.flatMap((p) => W.split(p.name))), t = W.split(text), said = ' ' + String(text).normalize('NFC').replace(/[।,.!?;:"“”'‘’()\-–—/]/g, ' ').split(/\s+/).join(' ').toLowerCase() + ' ';
+    if (!t.every((w) => names.has(w) || NAMING.has(w) || known(w))) return false;
+    if (!ps.every((p) => said.includes(' ' + p.name.toLowerCase() + ' '))) return false;
+    const capital = ps.every((p) => /^[A-Z]/.test(p.name) && String(text).includes(p.name)), nm = ps[0].name.toLowerCase();
+    const marked = ps.length === 1 && new RegExp(` (नाम|नांव|नाँव|naam|nam|name|named|called)( था| थी| है| is| was| hai| tha| thi)?[ ]${nm.replace(/[.*+?^${}()|[\]\\]/g, '')} | ${nm.replace(/[.*+?^${}()|[\]\\]/g, '')} (नाम|नांव|नाँव|naam|nam|name) `).test(said); // "नाम रेखा है", "रेखा नाम है"
+    return capital || marked ? t.length <= 12 : t.length <= 6 + ps.length && names.size <= 2 * ps.length;
+  }
+
+  // Returns {val, sure}, or one of {skip} {again} {shares} {leave} {known}, or null when it can't tell.
+  function parse(c, q, text) {
+    const s = W.line(text), t = W.split(text), p = VV.get(c, q.about), v = (val, ok) => (val == null ? null : { val, sure: !!ok });
+    if (!t.length) return null;
+    if (AGAIN.test(s)) return { again: true };
+    const leave = LEAVE.test(s);
+    if (SHARES.test(s) && !(leave && !/ (कितना|कितनी|कितने|क्या|how|what|who) /.test(s))) return { shares: true };
+    const topic = TOPIC[q.ask] || TOPIC[/^(family|married)/.test(q.ask) ? 'family' : q.kind === 'daughters' ? 'daughters' : q.kind === 'child' ? 'child' : q.kind === 'check' ? 'check' : ''], framed = only(text, PLAIN, topic) && !flips(s) && !turns(s) && !mixed(text, topic);
+    if (leave && q.kind !== 'child' && q.kind !== 'daughters') return { leave: true, sure: t.length <= 8 };
+    if (q.ask === 'clash') return DONT_KNOW.test(s) ? v('unsure', true) : /कागज|दस्तावेज| paper | deed | document /.test(s) ? v('paper', t.length <= 8) : /देहांत|मौत|मृत्यु|गुजर| death | died /.test(s) ? v('died', t.length <= 8) : null;
+    if (q.kind === 'year') { const r = aYear(text, s, t, v); if (r && r.sure && someoneElse(c, [q.about], t)) r.sure = false; return r; }
+
+    const clean = leave ? text.replace(/(का |की )?नाम.*$|(उसका|उसकी|उनका).*$|\b(but|don'?t|do not|no need).*$/i, '') : text;
+    const all = /^(name|child|spouse|daughters)$/.test(q.kind) ? W.people(clean) : [];
+    // "नाम भूल गए थे, रेखा" is an answer after all, so a name beside a "don't know" is checked, not skipped.
+    if (q.kind === 'daughters' && !all.length && DONT_KNOW.test(s) && / (एक और|और थी|एक थी|एक बेटी|थी|one more|another|there was|was one) /.test(s)) return v({ yes: true, people: [] }, only(text, PLAIN, topic, FORGET));
+    if (DONT_KNOW.test(s)) return !all.length || all[0].name.split(' ').length > 3 ? { skip: true, sure: only(text, PLAIN, FORGET, topic) && !W.numbers(text).length } : v(q.kind === 'child' ? { people: all } : q.kind === 'daughters' ? { yes: true, people: all } : all[0], false);
+    const kin = p ? [...VV.kids(c, p.id), ...VV.spouses(c, p.id)] : [], is = (k, x) => W.same(k.name, x.name) || W.same(k.latin, x.name) || (k.latin && W.same(k.latin, W.latin(x.name)));
+    const ps = all.filter((x) => !kin.some((k) => is(k, x))), elsewhere = ps.some((x) => VV.live(c).some((k) => !kin.includes(k) && is(k, x))), named = cleanNames(clean, all) && !elsewhere, y = W.yesNo(text);
+
+    switch (q.kind) {
+      case 'name': return all.length ? v(all[0], named && all.length === 1 && !(p && p.age != null && W.numbers(text).some((x) => x.n > 1 && x.n !== p.age))) : null;
+      case 'spouse': return all.length ? v(all[0], named && all.length === 1) : y === false ? v({ none: true }, only(text, PLAIN, TOPIC.family)) : null;
+      case 'count': { const r = aCount(text, s, t, v); if (r && r.sure && someoneElse(c, [q.about], t)) r.sure = false; return r; }
+      case 'child': {
+        if (ps.length) return Object.assign(v({ people: ps }, named), leave ? { leave: true } : {});
+        if (all.length) return named ? { known: all[0].name } : null;
+        if (leave) return { leave: true };
+        if (q.ask === 'daughterName') return null;
+        const n = W.numbers(text), was = (c.claims[p.id] || {}).n;
+        if (n.length === 1 && n[0].n > 0 && n[0].n <= 25 && n[0].n !== was) return v({ n: n[0].n }, framed);
+        return y === false ? v({ none: true }, framed) : null;
+      }
+      case 'daughters': {
+        const more = W.another(clean);
+        if (ps.length) return Object.assign(v({ yes: true, people: ps }, named && more !== false), leave ? { leave: true } : {});
+        if (leave) return { leave: true };
+        if (all.length) return v({ yes: false }, only(text, PLAIN, TOPIC.daughters, new Set(all.flatMap((x) => W.split(x.name)))));
+        return more == null ? null : v({ yes: more, people: more ? [] : undefined }, framed || (more && only(text, PLAIN, TOPIC.daughters, NAMING)));
+      }
+      case 'choice': {
+        if (q.ask === 'sex') return v(W.sex(text), t.length <= 6 && !FIXED.test(s));
+        const hit = q.options.filter((o) => mentions(o.hi, t) || mentions(o.en, t));
+        return hit.length === 1 ? v(hit[0].v, t.length <= 6) : !hit.length && y === false && q.options.some((o) => o.v === 'none') ? v('none', t.length <= 6) : null;
+      }
+      case 'group': {
+        const calm = String(text).replace(/(कोई |कुछ )?(दिक्कत|परेशानी) (की बात )?नहीं( है)?|नहीं (कोई|कुछ) (दिक्कत|परेशानी)|\bno (problem|issues?|worries)\b( at all)?/gi, ' ').replace(/^[\s,।.]+/, ''); // "no problem, both are fine"
+        const r = calm.trim() ? (q.of === 'alive' ? living : adults)(c, q, calm, W.line(calm), W.split(calm), v) : null;
+        if (r && someoneElse(c, q.ids, t)) return r.val && r.val.not && !whoIsNamed(c, q, t).length ? null : Object.assign(r, { sure: false }); // the news may be about the other person
+        return r;
+      }
+      case 'check': return aCheck(c, text, s, t, v, framed);
+      default: {
+        if (q.ask === 'marriages') {
+          if (/ (एक ही|एके|सिर्फ एक|केवल एक|बस एक|only one|only once|just one|once) /.test(s)) return v(false, framed);
+          if (y !== false && / (दो|दूसरी|दुबारा|दोबारा|गोद|two|twice|second|adopted) /.test(s)) return v(true, framed);
+        }
+        if (topic === TOPIC.family && y == null && (W.sex(text) || W.numbers(text).length)) return v(true, framed);
+        const said = /^ (हां|हं|yes|yeah|yep) /.test(s) && !W.NO.test(s) && !FIXED.test(s) && !CHAT.test(s) && t.length <= 8;
+        return v(y, said || (framed && (y === false || YES1.test(s) || t.length <= 5)));
+      }
+    }
+  }
+
+  function aYear(text, s, t, v) {
+    const val = W.year(text, VV.thisYear), forget = DONT_KNOW.test(s);
+    if (!val) return forget ? { skip: true, sure: only(text, PLAIN, FORGET) && !W.numbers(text).length } : null;
+    const nums = W.numbers(text), years = new Set(nums.filter((x) => x.n >= 1850 && x.n <= VV.thisYear).map((x) => x.n));
+    const other = / (अगले|अगला|उसके बाद|बाद में|से पहले|पहिने|next year|year after|year before|before that|after that) /.test(s) || (years.size > 1 && !/ (या|or) /.test(s)) || (!years.size && nums.filter((x) => x.n > 1).length > 1 && !/ (या|or) /.test(s) && nums[1].at - nums[0].end > 1);
+    return v(forget ? { year: val.year, about: true } : val, !other && !FIXED.test(s) && t.length <= 14);
+  }
+
+  function aCount(text, s, t, v) {
+    const val = W.count(text), nums = W.numbers(text), kid = /^(बेटा|बेटे|बेटी|बेटियां|बच्चे|बच्चा|लडका|लडके|लडकी|लडकियां|लइका|लइकी|धिया|संतान|sons?|daughters?|children|kids?|boys?|girls?)$/;
+    if (!val || val.n > 25) return DONT_KNOW.test(s) ? { skip: true, sure: only(text, PLAIN, FORGET) } : null;
+    if (DONT_KNOW.test(s) || FIXED.test(s) || flips(s)) return v(val, false);
+    if (!nums.length) return v(val, only(text, PLAIN, TOPIC.family, TOPIC.child));
+    if (/ (साल|बरस|बरिस|years?|minute|मिनट|महीना|months?) /.test(s)) return v(val, false);
+    if (nums.length === 3 && val.daughters != null && nums[0].n === nums[1].n + nums[2].n) return v({ n: nums[0].n, daughters: val.daughters }, t.length <= 14); // "four, two sons and two daughters"
+    const loose = nums.filter((x) => !kid.test(x.next) && !(/^(ही|तो|only|भी|छोटे|छोटी|small|little)$/.test(x.next) && kid.test(x.after))); // a number that does not say what it counts
+    return v(val, loose.length === 0 ? t.length <= 12 : (nums.length === 1 || (nums.length === 2 && loose.length === 1 && loose[0] === nums[0] && val.n === nums[0].n && val.daughters != null)) && only(text, PLAIN, TOPIC.child, TOPIC.family));
+  }
+
+  // "हाँ, सब हैं", "रेखा नहीं रही", "सब हैं, पर रेखा नहीं"
+  const SEG = /[,।;.]|(?:^|\s)(?:और|आ|पर|लेकिन|मगर|बाकी|but|and|par|lekin|magar|aur|baki)(?=\s)/i;
+  function whoIsNamed(c, q, t) { return q.ids.filter((id) => { const p = VV.get(c, id); return (p.name && mentions(p.name, t)) || (p.latin && mentions(p.latin, t)) || (p.name && mentions(W.latin(p.name), t)); }); }
+  const names = (c, q) => new Set(q.ids.flatMap((id) => { const p = VV.get(c, id); return [...W.split(p.name || ''), ...W.split(p.latin || ''), ...W.split(W.latin(p.name || ''))]; }));
+  function living(c, q, text, s, t, v) {
+    const gone = new Set(), fine = new Set(), one = q.ids.length === 1, several = new Set(W.numbers(text).filter((x) => x.n >= 1850 && x.n <= VV.thisYear).map((x) => x.n)).size > 1, when = several ? null : W.year(text, VV.thisYear);
+    let last = [], sure = !FIXED.test(s) && !DONT_KNOW.test(s) && !several;
+    for (const seg of String(text).normalize('NFC').split(SEG)) {
+      const u = W.split(seg), l = W.line(seg);
+      if (!u.length) continue;
+      const here = whoIsNamed(c, q, u), about = here.length ? here : last, dead = W.DEAD.test(l), no = W.NO.test(l);
+      if (here.length) last = here;
+      // "रेखा के पति गुज़र गए": the husband died, not Rekha
+      if ((dead || no) && RELATIVE.test(l)) sure = false;
+      if (dead || no) { about.forEach((id) => gone.add(id)); if ((!dead && u.length > 4) || (here.length > 1 && / (ठीक|there|well|fine|living|alive|जीवित) /.test(l))) sure = false; } // good and bad news in one breath
+      else if (here.length && (W.ALIVE.test(l) || W.YES.test(l) || / (ठीक|there|well|fine|here) /.test(l))) here.forEach((id) => fine.add(id));
+    }
+    const named = whoIsNamed(c, q, t);
+    if (named.some((id) => !gone.has(id) && !fine.has(id)) || [...gone].some((id) => fine.has(id))) sure = false;
+    if (gone.size) return v({ not: [...gone], when: gone.size === 1 && when ? when : null }, sure);
+    if (!named.length && W.DEAD.test(s) && / (दोनों|दुनू|दूनो|दुनो|सब|सभी|both|all) /.test(s)) return v({ not: q.ids, when: null }, sure && t.length <= 7 && !RELATIVE.test(s));
+    if (W.DEAD.test(s) || W.NO.test(s)) return one ? v({ not: q.ids, when }, sure && (W.DEAD.test(s) ? !RELATIVE.test(s) : only(text, PLAIN, TOPIC.alive))) : v({ no: true }, sure && only(text, PLAIN, TOPIC.alive));
+    const good = YES1.test(s) || W.ALIVE.test(s) || / (ठीक|ठीके|well|fine|healthy) /.test(s) || (/ (सब|सभी|सबे|सभ|सारे|दोनों|दुनू|दूनो|all|both) /.test(s) && / (है|हैं|बा|बाडी|छथि|are) /.test(s)) || (t.length <= 3 && W.YES.test(s));
+    if (named.length && named.length < q.ids.length) sure = false;
+    return good ? v({ all: true }, sure && only(text, PLAIN, TOPIC.alive, names(c, q))) : null;
+  }
+  function adults(c, q, text, s, t, v) {
+    if (RELATIVE.test(s)) return v({ all: true }, false); // an age or a "no" may belong to the husband or a child
+    const one = q.ids.length === 1, a = W.age(text), nums = W.numbers(text), named = whoIsNamed(c, q, t), min = VV.pack.adultAge;
+    if (a && one && nums.every((x) => x.n >= min) && !FIXED.test(s) && !/ (अगले|अगला|next|पहले) /.test(s)) return v({ all: true }, true); // "चालीस पैंतालीस की होगी"
+    if (a && nums.length === 1) {
+      if (a.age >= min) return one ? v({ all: true }, !/ (अगले|next) /.test(s)) : null;
+      const who = one ? q.ids : named.length === 1 ? named : [];
+      return who.length ? v({ not: who, age: a.age }, !FIXED.test(s)) : null;
+    }
+    if (/नाबालिग| minor /.test(s) && (one || named.length)) return v({ not: one ? q.ids : named }, t.length <= 6);
+    const y = W.yesNo(text), framed = !nums.some((x) => x.n < min) && only(text, PLAIN, TOPIC.adult, names(c, q)) && !flips(s) && !FIXED.test(s);
+    if (y === false) return one ? v({ not: q.ids }, framed && t.length <= 3) : v({ no: true }, framed && t.length <= 3);
+    return y ? v({ all: true }, framed && (YES1.test(s) || t.length <= 5) && (!named.length || named.length === q.ids.length)) : null;
+  }
+  // "महेश नहीं, मुकेश" corrects a name; "सब ठीक है" confirms them all.
+  function aCheck(c, text, s, t, v, framed) {
+    const at = t.findIndex((x) => /^(नहीं|नही|नाहीं|नै|नहि|ना|not|no)$/.test(x)), there = VV.live(c).filter((p) => p.name && t.some((x) => x === W.split(p.name)[0] || x === W.split(p.latin || '-')[0] || x === W.split(W.latin(p.name))[0]));
+    const fresh = W.people(text.replace(/नहीं|नही|नाहीं|नै|नहि|ग़लत|गलत|(^|\s)(nahi|nahin|nhi|not|no|wrong|galat)(?=\s|,|$)/gi, ',').split(/([\s,]+)/).map((w) => (there.some((p) => W.same(w, p.name.split(' ')[0]) || W.same(w, (p.latin || '').split(' ')[0]) || W.same(w, W.latin(p.name).split(' ')[0])) ? ',' : w)).join('')).filter((x) => !VV.live(c).some((p) => W.same(p.name, x.name) || W.same(p.latin, x.name)));
+    if (there.length === 1 && fresh.length === 1 && (at >= 0 || / (गलत|wrong) /.test(s))) return v({ rename: [{ id: there[0].id, name: fresh[0].name }] }, t.length <= 7 && fresh[0].name.split(' ').length <= 2);
+    if (there.length || fresh.length) return v(false, false);
+    const y = W.allRight(text);
+    return v(y, y ? framed : !/ (right|correct|fine|good|perfect|सही|ठीक) /.test(s) || / (not|नहीं|नही) (right|correct|सही|ठीक) |(सही|ठीक) (नहीं|नही) /.test(s)); // a wrong "no" only leads to "which name?"
+  }
+
+  // What was understood, said back as a question. Used when the reader is unsure and there is no AI to ask.
+  function echo(c, q, val) {
+    const E = VV.pack.echo, two = (k, f) => VV.both(E[k], f || {}), who = (ids) => (l) => ({ list: VV.list(c, ids.map((id) => VV.get(c, id)).filter(Boolean), l) });
+    const names = (val && val.people ? val.people : val && val.name ? [val] : []).map((x) => x.name).filter(Boolean);
+    if (names.length) return two('names', (l) => ({ list: names.map((n) => (l === 'en' ? W.latin(n) : n)).join(', ') }));
+    if (val && val.rename) return two('rename', (l) => ({ from: VV.label(c, VV.get(c, val.rename[0].id), l), to: l === 'en' ? W.latin(val.rename[0].name) : val.rename[0].name }));
+    switch (q.kind) {
+      case 'year': return two(val.about ? 'yearAbout' : 'year', { year: val.year });
+      case 'count': return two(val.daughters ? 'countGirls' : 'count', (l) => ({ n: W.num(val.n, l), d: W.num(val.daughters, l) }));
+      case 'child': return val.none ? two('nobody') : val.n ? two('total', (l) => ({ n: W.num(val.n, l) })) : null;
+      case 'spouse': return two('unmarried');
+      case 'daughters': return two(val.yes ? 'oneMore' : 'noMore');
+      case 'group': return val.no ? null : q.of === 'alive' ? (val.all ? two('living', who(q.ids)) : two('died', who(val.not))) : val.all ? two('grown', who(q.ids)) : two('young', who(val.not));
+      case 'choice': { const o = q.options.find((x) => x.v === val); return o ? two('names', (l) => ({ list: o[l] })) : null; }
+      default: return typeof val === 'boolean' ? two(val ? 'yes' : 'no') : null;
+    }
+  }
+
+  Object.assign(VV, { parse, echo });
+})(typeof globalThis !== 'undefined' ? globalThis : this);

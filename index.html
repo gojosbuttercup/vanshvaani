@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+<meta charset="utf-8">
+<title>VanshVaani family tree</title>
+<meta name="claude:search" content="VanshVaani turns a family story told aloud in Hindi into the family tree (vanshavali) needed for inherited land in Bihar. It asks one question at a time about anyone missing, checks the years, and fills a draft case file with papers and open points. A green panel with a large question and microphone sits beside a growing tree over fields. Also a spoken family tree maker for Form 3(1).">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<meta name="description" content="Tell your family story aloud. VanshVaani draws the family tree for inherited land in Bihar, asks who is missing, and drafts the case file.">
+<meta property="og:title" content="VanshVaani वंशवाणी">
+<meta property="og:description" content="Tell your family story aloud. It draws the family tree for inherited land, asks who is missing, and drafts the case file.">
+<meta name="theme-color" content="#1e4d36">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%231e4d36'/%3E%3Cpath d='M32 24v8M32 32C32 38 17 36 17 42M32 32C32 38 47 36 47 42' fill='none' stroke='%23d3e6da' stroke-width='4' stroke-linecap='round'/%3E%3Crect x='21' y='11' width='22' height='14' rx='4' fill='%23fff'/%3E%3Crect x='7' y='41' width='20' height='13' rx='4' fill='%23fff'/%3E%3Crect x='37' y='41' width='20' height='13' rx='4' fill='%23f2a81d'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Mukta:wght@400;500;600;700&family=Tiro+Devanagari+Hindi&display=swap">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+  <h1><span lang="en">VanshVaani</span> <span lang="hi">वंशवाणी</span></h1>
+  <button id="lang" type="button" lang="en">English</button>
+  <button id="fresh" type="button">नया परिवार</button>
+</header>
+
+<main>
+  <p id="live" class="sr" aria-live="polite"></p>
+  <section id="talk">
+    <div id="ask">
+      <h2 lang="hi">आपने पाँच भाई-बहन कहे, पर नाम चार ही आए। पाँचवें का नाम क्या है?</h2>
+      <p class="sub" lang="en">You said five brothers and sisters, but I have four names. Who is the fifth?</p>
+    </div>
+    <div id="tree">
+      <svg id="fields" aria-hidden="true" preserveAspectRatio="xMidYMid slice" viewBox="0 0 1200 900"></svg>
+      <p id="sample"></p>
+      <div id="box"><div id="canvas"><svg id="branches" aria-hidden="true"></svg></div></div>
+      <p id="hint"></p>
+      <div id="away"></div>
+    </div>
+  </section>
+
+  <section id="file" tabindex="-1">
+    <div class="head">
+      <div><h2 id="filetitle"></h2><p id="draft"></p></div>
+      <div class="do"><button id="save" type="button" hidden></button><button id="copy" type="button"></button><p id="done" role="status"></p></div>
+    </div>
+    <div id="body"></div>
+  </section>
+
+  <section id="record">
+    <details><summary></summary><div id="log"></div></details>
+  </section>
+</main>
+
+<footer>
+  <div><p id="never"></p><p id="privacy"></p></div>
+  <div><h2 id="srctitle"></h2><div id="sources"></div></div>
+</footer>
+
+<dialog id="person" aria-labelledby="ptitle"></dialog>
+<dialog id="sure" aria-labelledby="stitle"></dialog>
+
+<script src="words.js"></script>
+<script src="pack-bihar.js"></script>
+<script src="engine.js"></script>
+<script src="answers.js"></script>
+<script src="reader.js"></script>
+<script src="stories.js"></script>
+<script src="tree.js"></script>
+<script src="text.js"></script>
+<script src="file.js"></script>
+<script src="voice.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
