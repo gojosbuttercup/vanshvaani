@@ -42,7 +42,7 @@
     // once the sentence is over, and while a story is being told listening starts again by itself.
     const phone = /Android|iPhone|iPad|iPod/i.test((g.navigator && g.navigator.userAgent) || '');
     let rec = null, stopped = false, silent = 0;
-    const why = { 'not-allowed': 'not_granted', 'service-not-allowed': 'not_granted', 'language-not-supported': 'unavailable', 'no-speech': 'stopped', aborted: 'stopped' };
+    const why = { 'not-allowed': 'not_granted', 'service-not-allowed': 'not_granted', 'language-not-supported': 'unavailable', 'no-speech': 'nothing', network: 'offline', aborted: 'stopped' };
     const listen = (lang) => {
       let heard = '', wrong = null;
       rec = new R(); rec.lang = TAG[lang] || lang; rec.interimResults = true; rec.continuous = !phone;
@@ -55,10 +55,11 @@
         handlers.partial(live);
       };
       rec.onerror = (e) => { wrong = why[e.error] || 'upstream_error'; };
+      rec.onnomatch = () => { wrong = wrong || 'nothing'; }; // on Android, speech it could not make out
       rec.onend = () => {
         if (phone && handlers && heard) handlers.final(' ' + heard);
         silent = heard ? 0 : silent + 1;
-        if (phone && handlers && handlers.long && !stopped && silent < 3 && (!wrong || wrong === 'stopped')) try { return listen(lang); } catch (e) { /* the browser would not start again */ }
+        if (phone && handlers && handlers.long && !stopped && silent < 3 && (!wrong || wrong === 'stopped' || wrong === 'nothing')) try { return listen(lang); } catch (e) { /* the browser would not start again */ }
         finish(wrong || 'stopped');
       };
       rec.start();

@@ -47,7 +47,7 @@
     return `${next}${stops}
 <div class="cols">
  <div>
-  <section><h3>${esc(t('tree'))}</h3><table><thead><tr><th>${esc(t('row'))}</th><th>${esc(t('who'))}</th><th>${esc(t('rel'))}</th><th>${esc(t('status'))}</th></tr></thead><tbody>${table}</tbody></table></section>
+  <section><h3>${esc(t('tree'))}</h3><div class="wide"><table><thead><tr><th>${esc(t('row'))}</th><th>${esc(t('who'))}</th><th>${esc(t('rel'))}</th><th>${esc(t('status'))}</th></tr></thead><tbody>${table}</tbody></table></div></section>
   <section><h3>${esc(t('form'))}</h3><dl>${lines}</dl><p class="hint">${esc(t('fromRecord'))}</p><ul class="plain">${blanks}</ul><p class="hint">${esc(VV.pack.declares[lang])}${source('form', lang, o.links)}</p></section>
  </div>
  <div>

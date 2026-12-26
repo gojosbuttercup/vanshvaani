@@ -7,6 +7,7 @@
 
   // mode: 'story' (telling), 'read' (the AI is reading it), 'ask' (questions)
   const S = { c: VV.newCase(), lang: 'hi', mode: 'ask', sample: false, draft: '', notes: [], past: [], marks: [], said: '', live: '', voice: false, typed: false, busy: false, guess: null, found: [], opening: false };
+  let asked = 0, tapped = {}; // when this question appeared, and the last button pressed
   let ai = null, aiKnown = false, downloads = null, stopAi = null, quiet = 0;
   const onClaude = !!(window.claude && window.claude.use), canRead = () => !!ai || !aiKnown; // can a whole story be read here?
   const t = (k, v) => VV.T(S.lang)(k, v), q = () => VV.next(S.c), say = (x) => x[S.lang];
@@ -30,7 +31,7 @@
   // ---- answering -----------------------------------------------------------
   const fresh = (before, after) => { const had = new Set(VV.issues(before).stops.map((s) => s.key)); return VV.issues(after).stops.filter((s) => !had.has(s.key)).map((s) => Object.assign({ warn: true }, s)); };
   function step(c, notes) { V.cancel(); S.past.push(S.c); const more = fresh(S.c, c); S.c = c; S.notes = [...(notes || []).filter(Boolean), ...more]; S.marks = []; S.guess = null; S.said = ''; S.draft = ''; S.sample = S.sample && S.past.length < 400; keep(); }
-  function next() { const Q = q(); render(); $('live').textContent = S.mode !== 'ask' ? '' : S.guess ? say(S.guess.back) : [...S.notes.map(say), Q ? say(Q.text) : t('doneTitle')].join(' '); if ($('ask').getBoundingClientRect().top < -30) $('ask').scrollIntoView({ block: 'start' }); talk(); } // the new question is always in view
+  function next() { asked = Date.now(); const Q = q(); render(); $('live').textContent = S.mode !== 'ask' ? '' : S.guess ? say(S.guess.back) : [...S.notes.map(say), Q ? say(Q.text) : t('doneTitle')].join(' '); if ($('ask').getBoundingClientRect().top < -30) $('ask').scrollIntoView({ block: 'start' }); talk(); } // the new question is always in view
   function apply(Q, val, said, extra) {
     let c = VV.answer(S.c, Q, val, said), notes = [VV.ack(Q, val)];
     if (extra && extra.leave) for (const id of c.added) { const p = VV.get(c, id), r = VV.reply(c, p.sex === 'f' ? 'keep' : 'keepAny', p); c = VV.aside(VV.keep(c, p, said), '', r); notes.push(r); }
@@ -148,10 +149,10 @@
         clearTimeout(quiet); S.opening = false; S.live = '';
         const said = S.said.trim();
         if (!story && said) { S.said = ''; return submit(said); }
-        const k = { not_granted: 'micRefused', unavailable: V.hears ? 'micFailed' : 'micLang', rate_limited: 'micBusy', upstream_error: 'micFailed' }[why];
+        const k = { not_granted: 'micRefused', unavailable: V.hears ? 'micFailed' : 'micLang', rate_limited: 'micBusy', upstream_error: 'micFailed', nothing: 'micFailed', offline: 'micOffline' }[why];
         if (k) S.notes = [{ hi: VV.ui.hi[k], en: VV.ui.en[k] }];
         if (why === 'not_granted' && onClaude) V.hears = false; // elsewhere it can be allowed in the browser and tried again
-        render();
+        if (k && !story) next(); else render(); // said aloud as well
       },
     });
     if (ok) { if (story && $('story')) S.draft = $('story').value; paintMic(); }
@@ -175,7 +176,7 @@
       case 'count': return Array.from({ length: 9 }, (_, n) => btn('val', n, '', `{"n":${n},"daughters":${n ? null : 0}}`)).join('');
       case 'group': {
         if (Q.ids.length === 1) return btn('val', t('yes'), '', '{"all":true}') + btn('val', t('no'), '', JSON.stringify({ not: Q.ids }));
-        const alive = Q.of === 'alive', people = Q.ids.map((id) => btn('mark', VV.label(S.c, VV.get(S.c, id), S.lang), S.marks.includes(id) ? 'on' : '', id)).join('');
+        const alive = Q.of === 'alive', people = Q.ids.map((id) => btn('mark', VV.label(S.c, VV.get(S.c, id), S.lang), S.marks.includes(id) ? 'on' : '', id).replace('<button', `<button aria-pressed="${S.marks.includes(id)}"`)).join('');
         return (S.marks.length ? btn('val', t(alive ? 'theseDied' : 'theseYoung'), 'main', JSON.stringify({ not: S.marks })) : btn('val', t('allYes'), '', '{"all":true}')) + `<p>${esc(t(alive ? 'tapDead' : 'tapYoung'))}</p>${people}`;
       }
       default: return '';
@@ -289,9 +290,9 @@
     S.notes = S.notes.filter((n) => n.warn); render();
   }
   function confirmErase() {
-    if (S.sample || (!VV.live(S.c).length && !S.draft)) { wipe(); return render(); }
+    if (S.sample || (!VV.live(S.c).length && !S.draft)) { wipe(); return next(); }
     const d = $('sure');
-    d.innerHTML = `<h2 id="stitle">${esc(t('eraseQ'))}</h2><p>${esc(t('eraseSub'))}</p><div class="acts" style="margin-top:16px"><button type="button" class="go" data-act="erase">${esc(t('erase'))}</button><button type="button" data-act="keepit">${esc(t('cancel'))}</button></div>`;
+    d.innerHTML = `<h2 id="stitle">${esc(t('eraseQ'))}</h2><p>${esc(t('eraseSub'))}</p><div class="acts" style="margin-top:16px"><button type="button" class="go" data-act="erase">${esc(t('erase'))}</button><button type="button" data-act="keepit" autofocus>${esc(t('cancel'))}</button></div>`;
     d.showModal();
   }
   function tell(k) { set('done', t(k)); setTimeout(() => { if ($('done').textContent === t(k)) set('done', ''); }, 6000); }
@@ -299,26 +300,30 @@
   // ---- clicks --------------------------------------------------------------
   const acts = {
     val: (v, b) => { const Q = q(); if (!Q) return; S.typed = false; apply(Q, JSON.parse(v), b.textContent); next(); },
-    mark: (v) => { S.marks = S.marks.includes(v) ? S.marks.filter((x) => x !== v) : [...S.marks, v]; render(); },
+    mark: (v) => { S.marks = S.marks.includes(v) ? S.marks.filter((x) => x !== v) : [...S.marks, v]; S.typed = false; render(); const b = document.querySelector(`[data-act=mark][data-v="${CSS.escape(v)}"]`); if (b) b.focus({ preventScroll: true }); },
     guessyes: () => { const g = S.guess; S.guess = null; if (g.skip) return acts.skip(); apply(q(), g.val, g.said, g); if (g.long) S.notes.push(VV.both(VV.pack.say.oneAtATime)); next(); },
     guessno: () => { const g = S.guess; S.draft = g.said; S.guess = null; S.notes = g.names ? [VV.both(VV.pack.say.apart)] : []; next(); },
     skip: () => { const Q = q(); if (!Q) return; if (Q.ask === 'owner') { S.notes = [VV.both(VV.pack.say.needOwner)]; S.draft = S.said = ''; } else step(VV.skip(S.c, Q)); next(); }, // without the owner there is no tree to draw
-    back: () => { V.cancel(); S.c = S.past.pop() || S.c; S.c.added = []; S.notes = []; S.marks = []; S.guess = null; S.draft = S.said = ''; keep(); V.hush(); render(); },
+    back: () => { V.cancel(); S.c = S.past.pop() || S.c; S.c.added = []; S.notes = []; S.marks = []; S.guess = null; S.draft = S.said = ''; keep(); V.hush(); next(); },
     hear: () => { S.voice = true; talk(); }, hush: () => { V.hush(); },
     draw: () => readStory(), one: () => oneByOne(), halt: () => { if (stopAi) stopAi.abort(); },
     sample: () => { sample(); keep(); render(); }, file: () => { $('file').scrollIntoView({ behavior: 'smooth' }); $('file').focus({ preventScroll: true }); },
     gap: () => { $('ask').scrollIntoView({ block: 'start', behavior: 'smooth' }); if ($('answer')) $('answer').focus({ preventScroll: true }); },
     person: (v) => openPerson(v), addchild: (v) => openPerson(v, 'child'), addspouse: (v) => openPerson(v, 'spouse'),
     takeoff: (v) => { $('person').close(); step(VV.remove(S.c, v)); render(); },
-    erase: () => { $('sure').close(); wipe(); render(); }, keepit: () => $('sure').close(),
+    erase: () => { $('sure').close(); wipe(); next(); }, keepit: () => $('sure').close(),
   };
   document.addEventListener('click', (e) => {
     const b = e.target.closest('button'); if (!b) return;
+    // The second tap of a shaky hand must not answer a question nobody has read yet. Typing and the microphone cannot do that.
+    const now = Date.now(), act = b.dataset.act || b.id, key = act + '|' + b.dataset.v, soon = V.guard == null ? 700 : V.guard;
+    if (act && b.closest('#ask') && ((act !== 'mic' && now - asked < soon) || (key === tapped.key && now - tapped.at < soon))) return e.preventDefault();
+    tapped = { key, at: now };
     if (b.id === 'mic') return mic(); // nothing before this: the microphone needs the click itself
     if (b.dataset.act && acts[b.dataset.act]) return acts[b.dataset.act](b.dataset.v, b);
-    if (b.id === 'lang') { V.hush(); S.lang = S.lang === 'hi' ? 'en' : 'hi'; keep(); render(); }
+    if (b.id === 'lang') { V.hush(); S.lang = S.lang === 'hi' ? 'en' : 'hi'; keep(); next(); }
     if (b.id === 'fresh') confirmErase();
-    if (b.id === 'save') downloads({ filename: 'VanshVaani draft.html', data: VV.fileDoc(S.c, S.lang) }).then(() => tell('saved'), (x) => { if (!x || x.code !== 'declined') tell('notSaved'); });
+    if (b.id === 'save') downloads({ filename: 'VanshVaani draft.html', data: VV.fileDoc(S.c, S.lang) }).then(() => tell(onClaude ? 'saved' : 'savedHere'), (x) => { if (!x || x.code !== 'declined') tell('notSaved'); });
     if (b.id === 'copy') navigator.clipboard.writeText(VV.fileText(S.c, S.lang)).then(() => tell('copied'), () => tell('notCopied'));
   });
   document.addEventListener('submit', (e) => {
@@ -351,6 +356,7 @@
     render();
   }
   drawFields();
+  document.head.append(Object.assign(document.createElement('link'), { rel: 'stylesheet', href: 'https://fonts.googleapis.com/css2?family=Mukta:wght@400;500;600;700&family=Tiro+Devanagari+Hindi&display=swap' })); // added from here, so a slow font host never holds the page up
   const claude = window.claude, use = (n) => Promise.resolve().then(() => claude.use(n)).catch(() => null);
   if (onClaude) {
     use('sample').then((x) => { ai = x; aiKnown = true; if (S.mode === 'story') render(); });

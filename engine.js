@@ -149,6 +149,8 @@
     return b || f || /sibling/.test(s) ? (lang === 'en' ? (b && !f ? 'brothers' : f && !b ? 'sisters' : 'brothers and sisters') : b && !f ? 'भाई' : f && !b ? 'बहनें' : 'भाई-बहन') : '';
   }
   const what = (m, lang, n) => { const boys = m.daughters == null && onlySons(m.said); return lang === 'en' ? (boys ? 'son' : 'child') + (n === 1 ? '' : boys ? 's' : 'ren') : (boys ? 'बेट' : 'बच्च') + (n === 1 ? 'ा' : 'े'); };
+  const whose = (n, sons, many, lang) => (lang === 'en' ? `the name${many > 1 ? 's' : ''} of ${n}'s ${sons ? 'son' : 'daughter'}${many > 1 ? 's' : ''}` // "रमेश के बेटों के नाम", "the name of Ramesh's daughter"
+    : `${n} ${sons ? 'के' : 'की'} ${sons ? (many > 1 ? 'बेटों के' : 'बेटे का') : many > 1 ? 'बेटियों के' : 'बेटी का'} नाम`);
   function* family(c, p, role) {
     const A = c.asked, ks = kids(c, p.id), sp = spouses(c, p.id), cl = c.claims[p.id], bySex = (m, f, n) => (p.sex === 'm' ? m : p.sex === 'f' ? f : n);
     if (role !== 'owner' && !cl && !ks.length && !sp.length) {
@@ -161,8 +163,8 @@
     for (const h of [p, ...(sp.length > 1 ? sp : [])]) { // with two wives, a number can belong to one of them
       const m = c.claims[h.id], k = counted(c, h.id).length;
       if (!m) continue;
-      const vars = (l) => ({ n: W.num(m.n, l), k: W.num(k, l), nth: W.nth(m.n, l), sib: siblings(m.said, l), what: what(m, l, m.n) });
-      if (k < m.n && !A[`child:${h.id}:${k}`]) yield make(c, !k ? (m.n === 1 ? 'first1' : 'first') : m.from === 'asked' ? 'next' : (siblings(m.said) ? 'missingSib' : 'missingKid') + (m.n - k === 1 ? '1' : ''), 'child', `child:${h.id}:${k}`, h, vars, { left: m.n - k });
+      const vars = (l) => ({ n: W.num(m.n, l), k: W.num(k, l), nth: W.nth(m.n, l), sib: siblings(m.said, l), what: what(m, l, m.n), whose: whose(who(c, h, l), onlyOne(m) === 0, m.n, l) });
+      if (k < m.n && !A[`child:${h.id}:${k}`]) yield make(c, !k ? (onlyOne(m) === 0 || onlyOne(m) === m.n ? 'firstKnown' : m.n === 1 ? 'first1' : 'first') : m.from === 'asked' ? 'next' : (siblings(m.said) ? 'missingSib' : 'missingKid') + (m.n - k === 1 ? '1' : ''), 'child', `child:${h.id}:${k}`, h, vars, { left: m.n - k });
       if (k > m.n && !A[`over:${h.id}:${k}`]) yield make(c, m.n > 1 ? 'over' : 'over' + m.n, 'yesno', `over:${h.id}:${k}`, h, vars);
     }
     // For someone without a name, the elder's own words are shown as a reminder of who is meant.
@@ -266,7 +268,7 @@
         break;
       case 'died': dead(p, val); break;
       case 'count': c.claims[p.id] = { n: val.n, daughters: val.daughters == null ? null : val.daughters, from: 'asked', said: S }; break;
-      case 'first': case 'first1': case 'next': case 'missingSib': case 'missingSib1': case 'missingKid': case 'missingKid1': {
+      case 'first': case 'first1': case 'firstKnown': case 'next': case 'missingSib': case 'missingSib1': case 'missingKid': case 'missingKid1': {
         const cl = c.claims[p.id];
         if (val.people) { born(c, p, val.people, S); if (cl && cl.n < counted(c, p.id).length) cl.n = counted(c, p.id).length; }
         else { cl.was = cl.was || cl.n; cl.n = val.none ? counted(c, p.id).length : Math.max(val.n, counted(c, p.id).length); done = !!val.none; } // fewer than first said: corrected, and noted for the officer
@@ -298,8 +300,18 @@
       case 'marriages': case 'will': case 'dispute': c.flags[q.ask] = { v: val, said: S }; break;
       case 'nextgen': c.expand = val; break;
     }
+    settle(c, p && (c.claims[p.id] ? p : blood(c, p)));
     if (done) A[q.key] = { r: 'answered', v: val && val.no ? 'no' : val && typeof val === 'object' ? true : val, text: q.text };
     return c;
+  }
+  // The numbers settle it: "three sons" and three names, or "two sons and a daughter" once the daughter is known.
+  const onlyOne = (m) => (m.daughters == null ? (onlySons(m.said) ? 0 : null) : m.daughters);
+  function settle(c, p) {
+    const m = p && c.claims[p.id], d = m ? onlyOne(m) : null;
+    if (d == null) return;
+    const all = counted(c, p.id), open = all.filter((k) => !k.sex), f = all.filter((k) => k.sex === 'f').length, sons = all.filter((k) => k.sex === 'm').length;
+    if (all.length !== m.n || !open.length) return;
+    if (f === d) open.forEach((k) => { k.sex = 'm'; }); else if (sons === m.n - d) open.forEach((k) => { k.sex = 'f'; });
   }
   function girls(c, p, ps, said, couple) {
     born(c, p, ps.map((x) => Object.assign({}, x, { sex: 'f' })), said, couple);

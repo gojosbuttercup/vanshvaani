@@ -27,6 +27,7 @@
       died: { hi: '{who} का देहांत किस साल हुआ?', en: 'What year did {who} die?' },
       count: { hi: '{name} के कुल कितने बेटे-बेटियाँ हुए? शादीशुदा बेटियों को, और जो अब नहीं रहे, उन्हें भी गिनिए।', en: 'How many children did {name} have in all? Count married daughters, and any who have died.' },
       first: { hi: '{name} के बच्चों के नाम बताइए, और यह भी कि बेटा है या बेटी।', en: "Tell me the names of {name}'s children, and whether each is a son or a daughter." },
+      firstKnown: { hi: '{whose} बताइए।', en: 'Tell me {whose}.' },
       first1: { hi: '{name} के बच्चे का नाम बताइए, और यह भी कि बेटा है या बेटी।', en: "Tell me the name of {name}'s child, and whether it is a son or a daughter." },
       next: { hi: '{n} में से {k} का नाम आ गया। अगला नाम बताइए।', en: 'I have {k} of {n} names. Who is next?' },
       missingSib1: { hi: 'आपने {n} {sib} कहे, पर {k} का ही नाम आया। {nth} का नाम क्या है?', en: 'You said {n} {sib}, but I have {k} so far. Who is the {nth}?' },
