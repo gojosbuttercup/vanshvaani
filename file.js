@@ -68,7 +68,7 @@
     const t = T(lang);
     if (n.gapOf) return { b: '?', s: n.more ? t('gapMore', { n: n.more }) : t('gap', { nth: VV.words.nth(n.nth, lang) }), cls: 'gap' };
     const p = VV.get(c, n.id), two = VV.spouses(c, (VV.blood(c, p) || {}).id).length > 1 ? p.parents.map((id) => VV.get(c, id)).find((x) => x && !VV.blood(c, x) && x.id !== c.owner) : null;
-    const extra = p.id === c.speaker ? t('telling') : p.status === 'dead' ? (t('late') && !(p.name || p.latin) ? (p.died ? t('died', { y: p.died }) : t('gone')) : p.died ? t('onChip', { y: p.died }) : t('noYear')) : p.age != null ? t('years', { n: p.age }) : two ? t('mother', { m: VV.label(c, two, lang) }) : '';
+    const extra = p.id === c.speaker ? t('telling') : p.status === 'dead' ? (t('late') && !(p.name || p.latin) ? (p.died ? t('died', { y: p.died }) : t('gone')) : p.died ? t('onChip', { y: p.died }) : t('noYear')) : p.age != null ? t('years', { n: p.age }) : two ? t(two.sex === 'm' ? 'fatherIs' : 'mother', { m: VV.label(c, two, lang) }) : '';
     const named = p.name || p.latin;
     return { b: (p.status === 'dead' && named && t('late') ? t('late') + ' ' : '') + (named ? VV.label(c, p, lang) : t('unknown')), s: (p.id === c.owner ? t('ownerChip') : VV.relation(c, p, lang)) + (extra ? ', ' + extra : ''), cls: (p.id === c.owner ? 'own ' : '') + (p.status === 'dead' ? 'dead ' : '') + (named ? '' : 'noname') };
   }

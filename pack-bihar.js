@@ -42,6 +42,7 @@
       sex: { hi: '{name} बेटा है या बेटी?', en: 'Is {name} a son or a daughter?' },
       place: { hi: '{name} किसके बेटे या बेटी हैं?', en: 'Whose son or daughter is {name}?' },
       mother: { hi: '{name} की माँ कौन हैं?', en: "Who is {name}'s mother?" },
+      fatherOf: { hi: '{name} के पिता कौन हैं?', en: "Who is {name}'s father?" },
       daughters0: { hi: '{name} की कोई बेटी नहीं लिखी गई है। क्या कोई बेटी थी, चाहे शादीशुदा हो या अब न रही हो?', en: 'No daughter is written down for {name}. Was there one, even if married or no longer living?' },
       daughters1: { hi: '{name} की एक बेटी लिखी है, {list}। क्या कोई और बेटी थी, चाहे शादीशुदा हो या अब न रही हो?', en: 'One daughter is written down for {name}: {list}. Was there another, even if married or no longer living?' },
       daughters: { hi: '{name} की ये बेटियाँ लिखी हैं: {list}। क्या कोई और बेटी थी, चाहे शादीशुदा हो या अब न रही हो?', en: 'These daughters are written down for {name}: {list}. Was there another, even if married or no longer living?' },

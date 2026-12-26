@@ -99,7 +99,7 @@ Always give answer. Leave out any other part that does not apply.
 ${PEOPLE}
 - leave_out: [{"id":"...","said":"..."}] for people the elder says need not be written. They still belong in answer or people.
 - not_placed: [{"name":"...","latin":"...","why_hi":"...","why_en":"...","said":"..."}] for relatives who do not belong on this tree.
-- dispute, will, second_marriage_or_adoption: {"said":"..."} if the answer brings one up, whatever was asked.
+- dispute, will, second_marriage_or_adoption: {"v":true,"said":"..."} if the answer brings one up, whatever was asked. "v" is false if they say there was none.
 - asks_share: true if they ask how much anyone will get. Do not answer it.
 
 ${KIN}
@@ -163,6 +163,7 @@ ${String(text).replace(/"""/g, '"')}
     }
     // Links: both ends must exist, nobody is their own ancestor.
     const above = (a, p, d) => d < 14 && p.parents.some((id) => id === a || (VV.get(c, id) && above(a, VV.get(c, id), d + 1)));
+    const had = new Map(VV.live(c).map((p) => [p.id, VV.spouses(c, p.id).length]));
     for (const x of list) {
       const p = of(String(x.id || ''));
       if (!p) continue;
@@ -172,6 +173,11 @@ ${String(text).replace(/"""/g, '"')}
         if (p.sex && !s.sex) s.sex = p.sex === 'm' ? 'f' : 'm';
         if (s.sex && !p.sex) p.sex = s.sex === 'm' ? 'f' : 'm';
       }
+    }
+    for (const [id, n] of had) if (n < 2 && VV.spouses(c, id).length > 1) for (const k of VV.kids(c, id)) k.parents = [id]; // as in addSpouse: the first wife was only assumed to be the mother
+    for (const x of list) {
+      const p = of(String(x.id || ''));
+      if (!p) continue;
       for (const k of (Array.isArray(x.parents) ? x.parents : []).map((v) => of(String(v))).filter(Boolean))
         if (k !== p && !p.parents.includes(k.id) && p.parents.length < 2 && !above(p.id, k, 0)) p.parents.push(k.id);
     }
@@ -217,9 +223,10 @@ ${String(text).replace(/"""/g, '"')}
   // Turns the AI's reading of one answer into what the rules expect, or null.
   function fromAnswer(c, q, r, text) {
     if (!r || typeof r !== 'object') return null;
-    const a = r.answer, dropped = [], nameless = q.kind === 'child' || q.kind === 'daughters', person = (x) => {
+    const a = r.answer, dropped = [], nameless = /^(child|daughters|spouse)$/.test(q.kind), person = (x) => {
       const said = x && typeof x === 'object' ? str(x.said, 160) : null, nm = said || (x && x.name) ? nameFrom(x, text, dropped) || (nameless && said && quoted(said, text) ? { name: null, latin: null } : null) : null;
-      return nm && Object.assign(nm, { adult: typeof x.adult === 'boolean' ? x.adult : null, ref: String(x.id || ''), sex: x.sex === 'm' || x.sex === 'f' ? x.sex : null, status: x.status === 'dead' || x.status === 'alive' ? x.status : null, age: int(x.age, 0, 119) });
+      const y = x && typeof x === 'object' ? int(x.died, 1850, VV.thisYear) : null, died = y && yearSaid(y, text) ? y : null;
+      return nm && Object.assign(nm, { died, about: !!died && (x.about === true || !!yearsIn(text).get(died)), adult: typeof x.adult === 'boolean' ? x.adult : null, ref: String(x.id || ''), sex: x.sex === 'm' || x.sex === 'f' ? x.sex : null, status: died || x.status === 'dead' ? 'dead' : x.status === 'alive' ? 'alive' : null, age: int(x.age, 0, 119) });
     };
     const ids = (x) => (Array.isArray(x) ? x.map(String).filter((id) => q.ids.includes(id)) : []);
     let val = null;
@@ -241,11 +248,12 @@ ${String(text).replace(/"""/g, '"')}
   }
 
   // The AI calls new people x1, x2. After an answer is applied, this finds who they became.
-  function refs(c, val) {
-    const m = {};
+  function refs(c, val, q) {
+    const m = {}, used = new Set(), here = q && VV.get(c, q.about);
     for (const x of val && val.people ? val.people : val && val.ref ? [val] : []) {
-      const p = c.people.find((k) => c.added.includes(k.id) && W.same(k.name, x.name));
-      if (x.ref && p) m[x.ref] = p.id;
+      const is = (k) => !used.has(k.id) && (x.name ? W.same(k.name, x.name) : !k.name);
+      const p = VV.live(c).find((k) => c.added.includes(k.id) && is(k)) || (x.name && here && is(here) ? here : null);
+      if (x.ref && p) { m[x.ref] = p.id; used.add(p.id); }
     }
     return m;
   }

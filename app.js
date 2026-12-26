@@ -84,7 +84,7 @@
         }
         if (a && a.val != null) {
           let c = VV.answer(S.c, Q, a.val, text), kept = [];
-          if (a.more) { const m = VV.merge(c, a.more, text, VV.refs(c, a.val)); c = m.c; kept = m.notes.kept.map((k) => VV.reply(c, 'keepAny', VV.get(c, k))); }
+          if (a.more) { const m = VV.merge(c, a.more, text, VV.refs(c, a.val, Q)); c = m.c; kept = m.notes.kept.map((k) => VV.reply(c, 'keepAny', VV.get(c, k))); }
           step(c, [c.added.length ? VV.written(c) : VV.ack(Q, a.val), ...kept]); return next();
         }
       } catch (e) { S.busy = false; if (e && e.code === 'cancelled') return render(); if (e && e.code === 'not_granted') ai = null; }

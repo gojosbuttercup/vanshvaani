@@ -42,6 +42,7 @@
     const s = spouses(c, p.id), other = spouseId || (s.length === 1 ? s[0].id : null);
     x.parents = other && other !== x.id ? [p.id, other] : [p.id];
   }
+  const sameWho = (a, b) => { const x = W.split(a.name || ''), y = W.split(b.name || ''); return x.length > 0 && x[0] === y[0] && (x.length === 1 || y.length === 1 || W.same(a.name, b.name)); }; // शांति is शांति देवी, but राम लाल is not राम प्रसाद
   function addSpouse(c, p, d) {
     const s = add(c, Object.assign({ spouses: [p.id] }, d));
     p.spouses.push(s.id);
@@ -49,7 +50,7 @@
     if (p.sex && !s.sex) s.sex = p.sex === 'f' ? 'm' : 'f';
     const n = spouses(c, p.id).length;
     if (n === 1) for (const k of kids(c, p.id)) if (k.parents.length === 1) k.parents.push(s.id);
-    if (n === 2 && core(c, p)) for (const k of kids(c, p.id)) if (k.from !== 'story') k.parents = [p.id]; // the first wife was only assumed to be the mother: now it is asked
+    if (n === 2 && core(c, p)) for (const k of kids(c, p.id)) k.parents = [p.id]; // the first wife was only assumed to be the mother: now it is asked
     return s;
   }
 
@@ -171,7 +172,7 @@
     for (const x of [...sp, ...ks]) if (!x.name && !x.latin && !A['name:' + x.id]) yield make(c, !x.sex && ks.includes(x) ? 'nameSex' : 'nameOf', 'name', 'name:' + x.id, x, null, { quote: x.said || '' });
     for (const x of ks) if (!x.sex && (x.name || x.latin) && !A['sex:' + x.id]) yield make(c, 'sex', 'choice', 'sex:' + x.id, x, null, { options: P().options.sex });
     if (sp.length > 1) for (const x of ks) if (!x.parents.some((id) => sp.some((s) => s.id === id)) && !A['mother:' + x.id])
-      yield make(c, 'mother', 'choice', 'mother:' + x.id, x, null, { options: sp.map((s) => ({ v: s.id, hi: label(c, s, 'hi'), en: label(c, s, 'en') })) });
+      yield make(c, p.sex === 'f' ? 'fatherOf' : 'mother', 'choice', 'mother:' + x.id, x, null, { options: sp.map((s) => ({ v: s.id, hi: label(c, s, 'hi'), en: label(c, s, 'en') })) });
 
     // The daughters question: every couple, every time. Skipped only when the elder has just answered
     // "how many, counting married daughters and any who have died" with an exact number of daughters.
@@ -226,8 +227,8 @@
       if (A[k] && A[k].v === 'paper' && !A['paperYear:' + e.id]) yield make(c, 'paperYear', 'year', 'paperYear:' + e.id, by, null, { event: e.id });
     }
     if (!ownersFather(c) && !A.father) yield make(c, 'father', 'name', 'father', o);
-    if (!F.marriages && spouses(c, o.id).length < 2 && !A.marriages) yield make(c, 'marriages', 'yesno', 'marriages', o);
-    if (F.marriages && F.marriages.v && spouses(c, o.id).length === 1 && !A.otherWife) yield make(c, 'otherWife', 'spouse', 'otherWife', o);
+    if (spouses(c, o.id).length < 2 && !A.marriages) yield make(c, 'marriages', 'yesno', 'marriages', o);
+    if (A.marriages && A.marriages.v === true && spouses(c, o.id).length === 1 && !A.otherWife) yield make(c, 'otherWife', 'spouse', 'otherWife', o);
     if (!F.will && !A.will) yield make(c, 'will', 'yesno', 'will', o);
     if (!F.dispute && !A.dispute) yield make(c, 'dispute', 'yesno', 'dispute', o);
     const alive = kids(c, o.id).filter((k) => k.status !== 'dead');
@@ -242,7 +243,7 @@
 
   // ---- applying an answer --------------------------------------------------
   const say = (c, by, t, note) => c.log.push({ at: Date.now(), who: by, hi: t.hi, en: t.en, note: note || '' });
-  const facts = (x, said) => ({ name: x.name || null, latin: x.latin || null, sex: x.sex || W.sexOfName(x.name) || W.sexOfName(x.latin), status: x.status || null, died: x.died || null, age: x.age == null ? null : x.age, adult: typeof x.adult === 'boolean' ? x.adult : null, said: x.said || said });
+  const facts = (x, said) => ({ name: x.name || null, latin: x.latin || null, sex: x.sex || W.sexOfName(x.name) || W.sexOfName(x.latin), status: x.status || null, died: x.died || null, about: !!x.about, age: x.age == null ? null : x.age, adult: typeof x.adult === 'boolean' ? x.adult : null, said: x.said || said });
   function born(c, p, ps, said, couple) { // add children, never twice
     for (const x of ps) {
       if (x.name && kids(c, p.id).some((k) => W.same(k.name, x.name))) continue;
@@ -277,13 +278,13 @@
       case 'over': case 'over0': case 'over1': if (val) { c.claims[p.id].was = c.claims[p.id].n; c.claims[p.id].n = counted(c, p.id).length; } break;
       case 'nameOf': case 'nameSex': p.name = val.name; p.sex = val.sex || p.sex || W.sexOfName(val.name); if (val.status === 'dead') p.status = 'dead'; if (val.age != null) p.age = val.age; p.said = p.said || S; break;
       case 'sex': case 'ownerSex': p.sex = val; for (const s of spouses(c, p.id)) if (!s.sex) s.sex = val === 'f' ? 'm' : 'f'; break;
-      case 'mother': p.parents = [(blood(c, p) || { id: p.parents[0] }).id, val]; break;
+      case 'mother': case 'fatherOf': p.parents = [(blood(c, p) || { id: p.parents[0] }).id, val]; break;
       case 'place': if (val !== 'none') { place(c, p, get(c, val)); c.added.push(p.id); } break;
       case 'daughters0': case 'daughters1': case 'daughters':
         if (val.yes) { done = false; if (val.people && val.people.length) girls(c, p, val.people, S, q.couple); else c.want = { key: q.key }; }
         break;
       case 'daughterName': if (val.none) A[c.want.key] = { r: 'answered', v: true, text: q.text }; else girls(c, p, val.people || [val], S, q.couple); c.want = null; break;
-      case 'otherWife': case 'wife': case 'husband': case 'spouse': if (!val.none) for (const x of val.people || [val]) addSpouse(c, p, Object.assign(facts(x, S), { sex: q.ask === 'wife' ? 'f' : q.ask === 'husband' ? 'm' : p.sex === 'm' ? 'f' : p.sex === 'f' ? 'm' : x.sex || null })); break;
+      case 'otherWife': case 'wife': case 'husband': case 'spouse': if (!val.none) for (const x of val.people || [val]) if (!spouses(c, p.id).some((s) => sameWho(s, x))) addSpouse(c, p, Object.assign(facts(x, S), { sex: q.ask === 'wife' ? 'f' : q.ask === 'husband' ? 'm' : p.sex === 'm' ? 'f' : p.sex === 'f' ? 'm' : x.sex || null })); for (const s of spouses(c, p.id)) if (c.added.includes(s.id) && !s.name) A['name:' + s.id] = { r: 'skipped', text: q.text }; break;
       case 'alive': case 'living': case 'adult': case 'adult1': {
         const no = new Set(val.not || []);
         if (val.no) break; // several people and only "no": the next questions ask about each
@@ -297,7 +298,8 @@
         if (f) { f.name = val.name; f.latin = val.latin || null; } else { const m = parentsOf(c, p.id).filter((x) => x.sex === 'f').map((x) => x.id); p.parents = [add(c, Object.assign(facts(val, S), { sex: 'm' })).id, ...m].slice(0, 2); }
         break;
       }
-      case 'marriages': case 'will': case 'dispute': c.flags[q.ask] = { v: val, said: S }; break;
+      case 'marriages': if (!val && c.flags.marriages && c.flags.marriages.v) break; // someone else on the tree married again
+      case 'will': case 'dispute': c.flags[q.ask] = { v: val, said: S }; break;
       case 'nextgen': c.expand = val; break;
     }
     settle(c, p && (c.claims[p.id] ? p : blood(c, p)));
@@ -386,7 +388,7 @@
     return null;
   }
 
-  const written = (c) => both(P().say.name, (l) => ({ list: list(c, c.added.map((id) => get(c, id)).filter((p) => p && (p.name || p.latin)), l) }));
+  const written = (c) => { const ps = c.added.map((id) => get(c, id)).filter((p) => p && (p.name || p.latin)); return ps.length ? both(P().say.name, (l) => ({ list: list(c, ps, l) })) : null; };
 
   // ---- the case file -------------------------------------------------------
   function issues(c) {

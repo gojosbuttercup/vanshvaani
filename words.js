@@ -186,7 +186,7 @@
   const SURNAME = /^(devi|kumari|kumar|singh|sinh|sinha|prasad|yadav|lal|ram|khatun|begum|bibi|bai|sah|shah|sao|mahto|mahato|jha|mishra|sharma|verma|gupta|thakur|das|paswan|manjhi|rai|roy|tiwari|pandey|pandit|dubey|chaudhary|choudhary|ansari|khan|ali)$/;
   // Which words can be part of a name.
   function nameWords(raw, key) {
-    const ok = (i) => !/^(वाली|वाला|वाले)$/.test(key[i + 1] || '') && ((JOINS[key[i]] && JOINS[key[i]].test(key[i + 1] || '')) || (i > 0 && /^das$/i.test(raw[i]) && !YEARS.test(key[i + 1] || '') && ok(i - 1)) || (!STOP.has(key[i]) && small(key[i]) == null && !SAU.has(key[i]) && !HAZAR.has(key[i])));
+    const ok = (i) => !/\d/.test(raw[i]) && !/^(वाली|वाला|वाले)$/.test(key[i + 1] || '') && ((JOINS[key[i]] && JOINS[key[i]].test(key[i + 1] || '')) || (i > 0 && /^das$/i.test(raw[i]) && !YEARS.test(key[i + 1] || '') && ok(i - 1)) || (!STOP.has(key[i]) && small(key[i]) == null && !SAU.has(key[i]) && !HAZAR.has(key[i])));
     const at = raw.map((_, i) => i).filter(ok);
     return at.some((i) => /^[A-Z]/.test(raw[i])) ? at.filter((i) => !/^[a-z]/.test(raw[i]) || SURNAME.test(raw[i])) : at; // in English, names have capitals: "my sister Rekha only"
   }

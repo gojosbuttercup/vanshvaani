@@ -16,6 +16,7 @@
   const LEAVE = / नाम (मत|नहीं|नही|न|ना|जिन|जनि) (लिख|जोड|डाल|रख|दे)| नाम (हटा|काट|छोड|रहने)| (लिखने|जोडने|डालने|नाम|लिखवाने) (की|के) (कोई |क्या |कवनो )?जरूरत| (मत|जिन|जनि) (लिख|जोड|डाल)| (नहीं|नही|ना) (लिखवा|लिखना|लिखिए|लिखो|जोडना|जोडिए)| (don t|dont|do not|no need to|needn t|need not|not|never|shouldn t|should not) (you )?(have to |need to )?(write|add|include|put|list|mention|count) | leave (her|him|them|it|\S+) (name )?(out|off) | without (her|his|their) name | (remove|delete|cut|drop|skip) (her|his|their|\S+ s) name | keep (her|him|them|\S+) (out|off) | (लिखना|लिखवाना|लिखाना|जोडना|डालना|गिनना) (तो |ही |भी )?(नहीं|नही|मत)(?! (आत|जान))| (नहीं|नही|ना) लिखते | (उसको|उनको|उसे|उन्हें|बहन को|बेटी को|दीदी को|बुआ को) (छोड|हटा|निकाल|मत गिन|शामिल मत)| (remove|exclude|delete|leave out) (her|him|them|his|my|the|this) /;
   const DONT_KNOW = / (पता|मालूम|याद|ध्यान|इयाद|मोन|खियाल) (तो |ही |कुछ |भी )?(नहीं|नही|नइखे|नै|नहि|ना)| (नहीं|नही|नइखे|नै|नहि|ना) (पता|मालूम|याद|इयाद|मोन|बुझल)| भूल ग| भुला ग| बिसरि ग| क्या पता| का पता| कौन जाने| छोडिए| छोड दो| छोड दीजिए| छोडो| रहने दीजिए| आगे बढ| अगला सवाल| (don t|dont|do not|didn t|can t|cannot|can not|couldn t) (really |exactly )?(know|remember|recall|say) | not (sure|known) | no (idea|clue) | (i )?forg(e|o)t | forgotten | who knows | skip | next question | unknown /;
   const RELATIVE = / (पति|पत्नी|घरवाली|मेहरारू|मरद|बेटा|बेटे|बेटी|बेटियां|बच्चे|बच्चा|भाई|बहन|सास|ससुर|दामाद|बहू|जीजा|देवर|ननद|नाती|पोता|husband|wife|son|sons|daughter|daughters|child|children|kids|brother|sister|mother|father|in law|uncle|aunt|cousin) /; // "Rekha's husband died" is not about Rekha
+  const NOT_CHILD = / (पिताजी|पिता|बाबूजी|बाबुजी|बाउजी|पापा|पापाजी|अब्बा|मां|माता|माताजी|अम्मा|अम्मी|माई|मइया|मम्मी|दादा|दादाजी|दादी|दादीजी|नाना|नानाजी|नानी|चाचा|चाचाजी|चाची|काका|काकी|ताऊ|ताऊजी|ताया|ताई|बुआ|फुआ|फूफा|फूफाजी|मामा|मामी|मौसी|मौसा|ससुर|ससुरजी|सास|जेठ|जेठानी|देवर|देवरानी|ननद|साला|साली|जीजा|दामाद|बहू|पत्नी|घरवाली|मेहरारू|बीवी|पति|घरवाला|मरद|father|mother|dad|papa|mom|mummy|grandfather|grandmother|uncle|aunt|wife|husband|in law) /;
   const CHAT = / (सुन|सुनि|सुनत|रुकिए|रुको|रुक|जरा|पानी|चाय|मिनट|listening|wait|minute|hold|water) /;
   const MATE = / (पत्नी|घरवाली|मेहरारू|बीवी|पति|घरवाला|शादी|wife|husband|married) /, KIDS = / (बच्चे|बच्चा|संतान|बेटा|बेटे|बेटी|बेटियां|children|child|kids?|sons?|daughters?) /, TOGETHER = / (पत्नी|घरवाली|बीवी|पति|शादी|wife|husband) (और |या |or |and )?(बच्चे|बच्चा|संतान|children|child|kids?) /, UNWED = / शादी (\S+ )?(नहीं|नही|न|ना|नै|नइखे) | (never|not) (got |been |was )?married /;
   const ONLY = / (यही|यहे|इहे|इतनी|इतने|एतने|एके) | (एक|दो|तीन|चार|पांच|छह|दोनों) ही | (बस|सिर्फ|केवल|खाली|only|just) /, MORE = / (और|अउर|आउर|आओर|दूसरी|another|more|else) /;
@@ -111,7 +112,7 @@
       case 'child': {
         const gone = W.DEAD.test(s), many = W.numbers(text);
         if (!all.length && !leave && (gone || unnamed)) { // somebody without a name, not a new total. "वो गुज़र गया" is about the child just named, so that is not a new one
-          if (/ (पिताजी|पिता|बाबूजी|मां|माता|पत्नी|पति|father|mother|wife|husband) /.test(s)) return null;
+          if (NOT_CHILD.test(s)) return null; // "अम्मा तो गुज़र गईं"
           if (!unnamed && !(many.length === 1 && many[0].n <= q.left) && !/ (बच्चा|बच्ची|बच्चे|बेटा|बेटी|भाई|बहन|बहिन|लडका|लडकी|child|baby|son|daughter|brother|sister|दूसर\S*|तीसर\S*|चौथ\S*|पांचव\S*|second|third|fourth|fifth) /.test(s)) return null;
           return v({ people: Array.from({ length: many.length === 1 ? Math.max(1, Math.min(many[0].n, q.left)) : 1 }, () => ({ name: null, sex: W.sex(text), status: gone ? 'dead' : null, adult: /बचपन|पैदा|जन्म|जनम|childhood| baby | birth | infant /.test(s) ? false : null })) }, true);
         }
@@ -133,8 +134,9 @@
       }
       case 'choice': {
         if (q.ask === 'sex' || q.ask === 'ownerSex') return v(W.sex(text), t.length <= 6 && !FIXED.test(s));
-        const hit = q.options.filter((o) => mentions(o.hi, t) || mentions(o.en, t));
-        return hit.length === 1 ? v(hit[0].v, t.length <= 6) : !hit.length && y === false && q.options.some((o) => o.v === 'none') ? v('none', t.length <= 6) : null;
+        const words = q.options.map((o) => new Set([...W.split(o.hi), ...W.split(o.en)])), own = (nm) => W.split(nm).filter((w) => words.filter((x) => x.has(w)).length < 2).join(' '); // "देवी" is in both names, so it decides nothing
+        const hit = q.options.filter((o) => mentions(own(o.hi), t) || mentions(own(o.en), t));
+        return hit.length === 1 ? v(hit[0].v, t.length <= 6 && !W.NO.test(s)) : !hit.length && y === false && q.options.some((o) => o.v === 'none') ? v('none', t.length <= 6) : null;
       }
       case 'group': {
         const calm = String(text).replace(/(कोई |कुछ )?(दिक्कत|परेशानी) (की बात )?नहीं( है)?|नहीं (कोई|कुछ) (दिक्कत|परेशानी)|\bno (problem|issues?|worries)\b( at all)?/gi, ' ').replace(/^[\s,।.]+/, ''); // "no problem, both are fine"
