@@ -23,7 +23,7 @@
     नहीं nahi nahin nhi nahee naheen nahii|कोई koi koyi|कुछ kuch kuchh|और aur|वो wo woh vo voh|ये ye yeh|उसका uska|उसकी uski|उसके uske|उनका unka|उनकी unki|उनके unke|उसको usko|उनको unko|इसका iska|इसकी iski|
     मेरा mera|मेरी meri|हमारा hamara humara|हमारी hamari humari|हमारे hamare humare|हम hum|हमको humko hamko|हमें humein hume hamen|मुझे mujhe mujhko|का ka|की ki|के ke|को ko|भी bhi|शादी shadi shaadi shadee|शादीशुदा shadishuda|
     हो ho|गई gayi gai gyi|गए gaye gye gae|गया gaya gya|हुई hui|हुआ hua|हुए hue huye|गुजर guzar gujar guzr|मर mar|चल chal|बसे basey|रहे rahe rhe|रही rahi rhi|रहा raha rha|देहांत dehant dehaant|स्वर्गवास swargwas swargvas|
-    स्वर्गीय swargiya swargiy|निधन nidhan|मौत maut|मृत्यु mrityu|जीवित jivit jeevit|जिंदा zinda jinda|ठीक theek thik thk teek|सही sahi|गलत galat ghalat|गलती galti|सब sab|सभी sabhi|दोनों dono donon|बाकी baki baaki|
+    स्वर्गीय swargiya swargiy|निधन nidhan|इंतकाल intekal inteqal intaqal intkal intakal inteqaal intekaal|मौत maut|मृत्यु mrityu|जीवित jivit jeevit|जिंदा zinda jinda|ठीक theek thik thk teek|सही sahi|गलत galat ghalat|गलती galti|सब sab|सभी sabhi|दोनों dono donon|बाकी baki baaki|
     साल saal|पहले pehle pahle phle|पिछले pichle pichhle|सन san sann|हजार hazar hazaar hajar hajaar|पता pata pta|मालूम maloom malum|याद yaad yad|हिस्सा hissa hisa|हिस्से hisse|कितना kitna|कितनी kitni|कितने kitne|
     मिलेगा milega|मिलेगी milegi|मिलेंगे milenge|किसको kisko|किसका kiska|किसे kise|जमीन zameen jameen zamin jamin|बंटवारा batwara bantwara|वसीयत wasiyat vasiyat wasiat vasiat|झगडा jhagda jhagra|मुकदमा mukadma mukdama mukadama|
     लिखना likhna|लिखने likhne|लिखो likho|लिखिए likhiye likhie|लिख likh|मत mat|जरूरत zaroorat jarurat zarurat jaroorat zarurt|हटा hata|हटाओ hatao|छोड chhod|छोडिए chhodiye chodiye|छोडो chhodo chodo|जोड jod|जोडो jodo|जोडिए jodiye|डालो daalo dalo|डालिए daaliye daliye|डाल daal|रखो rakho|रखिए rakhiye|
@@ -115,7 +115,7 @@
 
   // ---- yes, no, living, dead -----------------------------------------------
   // Whole words only. "मोहन रह रहा है" holds "न रह", मृत्युंजय is a name, and गुजरात is where many sons work: none of them has died.
-  const DEAD = / (नहीं|नही|न) (रह|रहे|रही|रहा|रहीं) | इस दुनिया में (नहीं|नही)| अब (नइखी|नइखे|नइखन|नै छथि|नहि छथि|ना बाडी|ना बाडे)| गुजर(?!ात)| देहांत| देहान्त| निधन| स्वर्गवास| स्वर्गीय| चल बस| मृत्यु(?!ं)| मर (ग|चु)| मरि ग| मरल| मरला| मुअल| मुइल| चल गइल| मौत| खत्म हो| खतम हो| शांत हो| died | dead | expired | passed (?!.{0,16}(matric|class|exam|school|college|inter|degree|test|board|standard|th |b\.?a |m\.?a |bsc|bcom))| late | no more | deceased | left us | left this world | not alive | not living | no longer living | no longer alive | not with us /;
+  const DEAD = / (नहीं|नही|न) (रह|रहे|रही|रहा|रहीं) | इस दुनिया में (नहीं|नही)| अब (नइखी|नइखे|नइखन|नै छथि|नहि छथि|ना बाडी|ना बाडे)| गुजर(?!ात)| देहांत| देहान्त| निधन| स्वर्गवास| स्वर्गीय| चल बस| मृत्यु(?!ं)| मर (ग|चु)| मरि ग| मरल| मरला| मुअल| मुइल| इंतकाल| इन्तकाल| इंतेकाल| इन्तेकाल| फौत| एक्सपायर| expire | चल गइल| मौत| खत्म हो| खतम हो| शांत हो| died | dead | expired | passed (?!.{0,16}(matric|class|exam|school|college|inter|degree|test|board|standard|th |b\.?a |m\.?a |bsc|bcom))| late | no more | deceased | left us | left this world | not alive | not living | no longer living | no longer alive | not with us /;
   const DEAD_ALL = new RegExp(DEAD.source, 'g');
   const ALIVE = /जीवित|जिंदा|जिन्दा|जीयत|जियत|जिबैत| alive | living /;
   const NO = / (नहीं|नही|नाहीं|नाहि|नहि|नै|नइखे|नइखन|no|nope|nahi|nahin|nai|not|never|none|nobody|didn t|doesn t|don t|isn t|wasn t|aren t|weren t|hasn t|haven t|didnt|doesnt|isnt|wasnt) |^ (ना|न|मत) | (न|ना) (था|थी|थे|है|हैं|हुआ|हुई|हुए) /;
@@ -144,8 +144,8 @@
   }
 
   // ---- people --------------------------------------------------------------
-  const FEMALE = 'बेटी|बेटियां|बेटियों|बहन|बहिन|बहनें|लडकी|लडकियां|पुत्री|बिटिया|दीदी|बुआ|फुआ|पत्नी|घरवाली|मेहरारू|कनियां|बहू|मां|अम्मा|अम्मी|माता|माताजी|दादी|नानी|चाची|ताई|काकी|मौसी|मामी|सास|महिला|औरत|स्त्री|वाइफ|मदर|सिस्टर|डॉटर|daughters?|sisters?|girls?|wife|mother|grandmother|aunt|mom|mummy|female|woman|beti|behan';
-  const MALE = 'बेटा|बेटे|बेटों|बेटवा|भाई|भाय|भइया|लडका|लडके|पुत्र|भैया|पति|घरवाला|मरद|पिता|पिताजी|बाबूजी|बाबुजी|दादा|दादाजी|नाना|नानाजी|चाचा|चाचाजी|काका|ताऊ|ताऊजी|मामा|मौसा|फूफा|ससुर|ससुरजी|अब्बा|पापा|पापाजी|आदमी|पुरुष|पुरूष|मर्द|हसबैंड|हस्बैंड|फादर|ब्रदर|sons?|brothers?|boys?|husband|father|grandfather|uncle|dad|papa|male|man|beta|bhai';
+  const FEMALE = 'लइकी|धिया|बेटी|बेटियां|बेटियों|बहन|बहिन|बहनें|लडकी|लडकियां|पुत्री|बिटिया|दीदी|बुआ|फुआ|पत्नी|घरवाली|मेहरारू|कनियां|बहू|मां|अम्मा|अम्मी|माता|माताजी|दादी|नानी|चाची|ताई|काकी|मौसी|मामी|सास|महिला|औरत|स्त्री|वाइफ|मदर|सिस्टर|डॉटर|daughters?|sisters?|girls?|wife|mother|grandmother|aunt|mom|mummy|female|woman|beti|behan';
+  const MALE = 'लइका|बेटा|बेटे|बेटों|बेटवा|भाई|भाय|भइया|लडका|लडके|पुत्र|भैया|पति|घरवाला|मरद|पिता|पिताजी|बाबूजी|बाबुजी|दादा|दादाजी|नाना|नानाजी|चाचा|चाचाजी|काका|ताऊ|ताऊजी|मामा|मौसा|फूफा|ससुर|ससुरजी|अब्बा|पापा|पापाजी|आदमी|पुरुष|पुरूष|मर्द|हसबैंड|हस्बैंड|फादर|ब्रदर|sons?|brothers?|boys?|husband|father|grandfather|uncle|dad|papa|male|man|beta|bhai';
   const F = new RegExp(` (${FEMALE}) `), M = new RegExp(` (${MALE}) `);
   // In "पिताजी की बहन" only the sister counts, and in "बेटी है, बेटा नहीं" only the daughter.
   const OWNER_OF = new RegExp(` \\S+ (का|की|के|s)(?= (${FEMALE}|${MALE}) )`, 'g'), NOT_THAT = new RegExp(` (${FEMALE}|${MALE}) (नहीं|नही|ना)(?= )`, 'g');
@@ -160,7 +160,7 @@
     return /^(देवी|कुमारी|खातून|बेगम|बीबी|बानो|परवीन|devi|kumari|khatun|khatoon|begum|bibi|bano|parveen|parvin)$/.test(z) ? 'f' : /^(कुमार|kumar)$/.test(z) ? 'm' : null;
   }
 
-  const STOP = new Set(split(`पिताजी पिता बाबूजी बाबुजी बाउजी अब्बा अम्मा अम्मी मां माताजी माता दादा दादाजी दादी दादीजी नाना नानाजी नानी चाचा चाचाजी चाची ताऊ ताऊजी ताया ताई काका काकी
+  const STOP = new Set(split(`छूट छूटा छूटी छूटल छुट जोडना जोडने जोडनी पिताजी पिता बाबूजी बाबुजी बाउजी अब्बा अम्मा अम्मी मां माताजी माता दादा दादाजी दादी दादीजी नाना नानाजी नानी चाचा चाचाजी चाची ताऊ ताऊजी ताया ताई काका काकी
     बुआ फुआ फूफा फूफाजी मामा मामी मौसी मौसा ससुर ससुरजी सास जेठ जेठानी देवर देवरानी ननद साला साली पापा पापाजी
     अरे हां हा जी हंजी अच्छा तो बस मतलब देखिए सुनिए वो वह ऊ उ ये यह उसका उसकी उसके उनका उनकी उनके इसका इसकी इनका इनकी जिसका जिसकी जिनका नाम है हैं था थी थे एक और
     सबसे छोटी छोटा छोटे बड़ी बड़ा बड़े बीच बीचवाली मझली मझला मंझली मंझला बहन बहनें भाई बेटी बेटा बेटे बेटियां लड़की लड़का लड़के लड़कियां पुत्र पुत्री पत्नी पति घरवाली घरवाला बहू दामाद औरत आदमी बच्चा बच्चे बच्ची
@@ -179,7 +179,7 @@
     write written add include put leave out remove skip forgot forget remember let wait sorry again repeat say tell told married unmarried baby infant birth childhood young age adult minor people person family
     छोटकी छोटका बड़की बड़का मझिला मझिली सगी सगा माई मइया हमर हुनकर हुनक ओहि एगो एकटा छलीह छलि छल रहनि रहथि बहुत यही वही घर किस कहां मिनट इतने इतना
     हूं हु खुद am myself हेलो हैलो नमस्ते नमस्कार प्रणाम सलाम hello hi hey namaste test testing टेस्ट टेस्टिंग हसबैंड हस्बैंड वाइफ फादर मदर ब्रदर सिस्टर डॉटर unknown
-    बीवी उसको उनको हमको हमें मुझे सो थे मैंने हमने उसने उन्होंने उसने ज़रा जरा रुकिए रुको थोड़ा देर पानी चाय मने अपन कुछ सिर्फ़ केवल बाक़ी लेकिन मगर हिस्सा हिस्से मिलेगा ज़रूरत लिखना लिखने मत हटा हटाओ छोड़ छोड़िए छोड़ो जोड़ बोलिए बोलो बोला बताइए बताओ कहा दोबारा अरे कैसे कब कितना कितनी कितने किसको किसका`));
+    इंतकाल इन्तकाल इंतेकाल इन्तेकाल फौत एक्सपायर expire बीवी उसको उनको हमको हमें मुझे सो थे मैंने हमने उसने उन्होंने उसने ज़रा जरा रुकिए रुको थोड़ा देर पानी चाय मने अपन कुछ सिर्फ़ केवल बाक़ी लेकिन मगर हिस्सा हिस्से मिलेगा ज़रूरत लिखना लिखने मत हटा हटाओ छोड़ छोड़िए छोड़ो जोड़ बोलिए बोलो बोला बताइए बताओ कहा दोबारा अरे कैसे कब कितना कितनी कितने किसको किसका`));
   // These belong to the name when the next word says so: माता प्रसाद, छोटे लाल.
   const JOINS = { माता: /^(प्रसाद|दीन|बदल|शरण|दयाल|भीख)/, छोटे: /^(लाल|lal)/, बडे: /^(लाल|lal)/, कुल: /^भूषण/, kul: /^bhushan/ };
 
@@ -232,10 +232,13 @@
 
   // "तीन बेटे और दो बेटियाँ" is five with two daughters; "पाँच" is five, daughters not known.
   function count(text) {
-    const t = split(text), nums = numbers(text).filter((x) => x.n < 30), s = line(text);
-    if (!nums.length) return NO.test(s) || /बेऔलाद|निःसंतान|निसंतान/.test(s) ? { n: 0, daughters: 0 } : null;
-    const isF = (w) => /^(बेटी|बेटियां|बेटियों|लडकी|लडकियां|पुत्री|पुत्रियां|बहन|बहनें|daughters?|girls?|sisters?)$/.test(w || '');
-    const isM = (w) => /^(बेटा|बेटे|बेटों|लडका|लडके|पुत्र|भाई|sons?|boys?|brothers?)$/.test(w || '');
+    const t = split(text), all = numbers(text).filter((x) => x.n < 30), s = line(text);
+    const isF = (w) => /^(बेटी|बेटियां|बेटियों|लडकी|लडकियां|लइकी|धिया|बिटिया|पुत्री|पुत्रियां|बहन|बहिन|बहनें|daughters?|girls?|sisters?)$/.test(w || '');
+    const isM = (w) => /^(बेटा|बेटे|बेटों|बेटवा|लडका|लडके|लइका|पुत्र|भाई|भाय|भइया|sons?|boys?|brothers?)$/.test(w || '');
+    const kind = (x) => (isF(x.next) ? 'f' : isM(x.next) ? 'm' : ''), dead = (x, i) => DEAD.test(' ' + t.slice(x.end + 1, all[i + 1] ? all[i + 1].at : t.length).join(' ') + ' ');
+    const nums = all.filter((x, i) => !(x.n === 1 && (x.next === 'भी' || x.prev === 'even')) // "एक भी नहीं", "not even one"
+      && !(dead(x, i) && all.slice(0, i).some((y) => y.n >= x.n && (!kind(x) || kind(y) === kind(x))))); // "दो बेटे एक बेटी, एक बेटा नहीं रहा": he is one of the two
+    if (!nums.length) return NO.test(s) || / (ना|न) $|बेऔलाद|निःसंतान|निसंतान/.test(s) ? { n: 0, daughters: 0 } : null;
     let m = null, f = null;
     for (const x of nums) { if (isM(x.next) && isF(x.after)) continue; if (isF(x.next)) f = (f || 0) + x.n; else if (isM(x.next)) m = (m || 0) + x.n; }
     if (m != null && f != null) return { n: m + f, daughters: f };
@@ -295,7 +298,7 @@
   const HITH = ['', 'पहले', 'दूसरे', 'तीसरे', 'चौथे', 'पाँचवें', 'छठे', 'सातवें', 'आठवें', 'नौवें', 'दसवें', 'ग्यारहवें', 'बारहवें'];
   const ENTH = ['', 'first', 'second', 'third', 'fourth', 'fifth', 'sixth', 'seventh', 'eighth', 'ninth', 'tenth', 'eleventh', 'twelfth'];
   const num = (n, l) => (l === 'en' ? EN : HI)[n] || String(n);
-  const nth = (n, l) => (l === 'en' ? ENTH[n] || n + 'th' : HITH[n] || n + 'वें');
+  const nth = (n, l, she) => { const x = l === 'en' ? ENTH[n] || n + 'th' : HITH[n] || n + 'वें'; return she && l !== 'en' ? x.replace(/े$/, 'ी').replace(/ें$/, 'ीं') : x; }; // तीसरे, or तीसरी for a sister
 
   VV.words = { distance, ALIVE, YES, STOP, norm, split, line, numbers, year, yesNo, living, allRight, another, sex, sexOfName, nameWords, small, name, age, person, people, plain, count, heard, same, hideIds, latin, num, nth, DEAD, NO };
 })(typeof globalThis !== 'undefined' ? globalThis : this);

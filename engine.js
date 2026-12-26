@@ -84,13 +84,19 @@
     if (o && p.parents.some((x) => o.parents.includes(x))) return by(t('मूल रैयत के भाई', "Owner's brother"), t('मूल रैयत की बहन', "Owner's sister"), t('मूल रैयत के भाई-बहन', "Owner's brother or sister"));
     return t('परिवार', 'Family');
   }
+  // Which son, daughter or child this is, in the order they were told, so "पहले बेटे" is never said of somebody else. 0 when there is only one, or the age already tells.
+  function rank(c, p, b) {
+    const all = kids(c, b.id).filter((k) => !p.sex || !k.sex || k.sex === p.sex);
+    return all.length > 1 && p.age == null ? all.findIndex((k) => k.id === p.id) + 1 : 0;
+  }
   // A name, or a description when there is no name yet: "दिनेश का बच्चा (12 साल)".
   function label(c, p, lang) {
     if (!p) return '';
     const hi = lang !== 'en', n = hi ? p.name || p.latin : p.latin || W.latin(p.name);
     if (n) return n;
     const b = blood(c, p), m = partner(c, p), pick = (a, f, u) => (p.sex === 'm' ? a : p.sex === 'f' ? f : u);
-    if (b) return hi ? `${who(c, b, lang)} ${pick('का बेटा', 'की बेटी', 'का बच्चा')}${p.age != null ? ` (${p.age} साल)` : ''}` : `${who(c, b, lang)}'s ${pick('son', 'daughter', 'child')}${p.age != null ? ` (age ${p.age})` : ''}`;
+    const i = b ? rank(c, p, b) : 0, nth = i ? W.nth(i, lang) + ' ' : '', nthHi = nth.replace(/े /, p.sex === 'f' ? 'ी ' : 'ा ').replace(/ें /, p.sex === 'f' ? 'ीं ' : 'ाँ '); // तीसरा बेटा, पाँचवीं बेटी
+    if (b) return hi ? `${who(c, b, lang)} ${pick('का', 'की', 'का')} ${nthHi}${pick('बेटा', 'बेटी', 'बच्चा')}${p.age != null ? ` (${p.age} साल)` : ''}` : `${who(c, b, lang)}'s ${nth}${pick('son', 'daughter', 'child')}${p.age != null ? ` (age ${p.age})` : ''}`;
     if (m) return hi ? `${who(c, m, lang)} ${pick('के पति', 'की पत्नी', 'के पति या पत्नी')}` : `${who(c, m, lang)}'s ${pick('husband', 'wife', 'husband or wife')}`;
     return inTree(c, p) || relation(c, p, 'en') === 'Family' ? (hi ? 'नाम पता नहीं' : 'Name not known') : relation(c, p, lang);
   }
@@ -99,7 +105,7 @@
     if (p.name || p.latin) return label(c, p, lang);
     const b = blood(c, p);
     if (!b) return label(c, p, lang).replace(/^Name not known$/, 'that person').replace(/^नाम पता नहीं$/, 'उस व्यक्ति');
-    const alike = kids(c, b.id).filter((k) => !k.name && !k.latin && k.age == null && k.sex === p.sex), i = alike.length > 1 && p.age == null ? alike.indexOf(p) + 1 : 0;
+    const i = rank(c, p, b);
     if (lang === 'en') return `${who(c, b, lang)}'s ${p.age != null ? p.age + '-year-old ' : i ? W.nth(i, lang) + ' ' : ''}${p.sex === 'm' ? 'son' : p.sex === 'f' ? 'daughter' : 'child'}`;
     const f = p.sex === 'f', nth = i ? W.nth(i, 'hi') : '';
     return `${who(c, b, lang)} ${f ? 'की' : 'के'} ${p.age != null ? `${p.age} साल ${f ? 'की' : 'के'} ` : nth ? (f ? nth.replace(/े$/, 'ी').replace(/ें$/, 'ीं') : nth) + ' ' : ''}${p.sex === 'm' ? 'बेटे' : f ? 'बेटी' : 'बच्चे'}`;
@@ -164,7 +170,7 @@
     for (const h of [p, ...(sp.length > 1 ? sp : [])]) { // with two wives, a number can belong to one of them
       const m = c.claims[h.id], k = counted(c, h.id).length;
       if (!m) continue;
-      const vars = (l) => ({ n: W.num(m.n, l), k: W.num(k, l), nth: W.nth(m.n, l), sib: siblings(m.said, l), what: what(m, l, m.n), whose: whose(who(c, h, l), onlyOne(m) === 0, m.n, l) });
+      const vars = (l) => ({ n: W.num(m.n, l), k: W.num(k, l), nth: W.nth(m.n, l, siblings(m.said) === 'बहनें'), sib: siblings(m.said, l) + (l === 'en' ? '' : siblings(m.said) === 'बहनें' ? ' बताईं' : ' कहे'), what: what(m, l, m.n), whose: whose(who(c, h, l), onlyOne(m) === 0, m.n, l) });
       if (k < m.n && !A[`child:${h.id}:${k}`]) yield make(c, !k ? (onlyOne(m) === 0 || onlyOne(m) === m.n ? 'firstKnown' : m.n === 1 ? 'first1' : 'first') : m.from === 'asked' ? 'next' : (siblings(m.said) ? 'missingSib' : 'missingKid') + (m.n - k === 1 ? '1' : ''), 'child', `child:${h.id}:${k}`, h, vars, { left: m.n - k });
       if (k > m.n && !A[`over:${h.id}:${k}`]) yield make(c, m.n > 1 ? 'over' : 'over' + m.n, 'yesno', `over:${h.id}:${k}`, h, vars);
     }
@@ -227,11 +233,11 @@
       if (A[k] && A[k].v === 'paper' && !A['paperYear:' + e.id]) yield make(c, 'paperYear', 'year', 'paperYear:' + e.id, by, null, { event: e.id });
     }
     if (!ownersFather(c) && !A.father) yield make(c, 'father', 'name', 'father', o);
-    if (spouses(c, o.id).length < 2 && !A.marriages) yield make(c, 'marriages', 'yesno', 'marriages', o);
-    if (A.marriages && A.marriages.v === true && spouses(c, o.id).length === 1 && !A.otherWife) yield make(c, 'otherWife', 'spouse', 'otherWife', o);
+    if (spouses(c, o.id).length < 2 && !A.marriages) yield make(c, !spouses(c, o.id).length && (A['spouse:' + o.id] || {}).r === 'answered' ? 'adopted' : 'marriages', 'yesno', 'marriages', o, null, { ask: 'marriages' }); // said to have never married: only the adoption is asked about
+    if (A.marriages && A.marriages.v === true && spouses(c, o.id).length === 1 && !A.otherWife) yield make(c, 'otherWife', 'spouse', 'otherWife', o, (l) => ({ mate: who(c, spouses(c, o.id)[0], l) }));
     if (!F.will && !A.will) yield make(c, 'will', 'yesno', 'will', o);
     if (!F.dispute && !A.dispute) yield make(c, 'dispute', 'yesno', 'dispute', o);
-    const alive = kids(c, o.id).filter((k) => k.status !== 'dead');
+    const alive = kids(c, o.id).filter((k) => k.status !== 'dead' && !minor(k)); // a child of ten is not asked about marriage
     if (alive.length && !A.nextgen) yield make(c, 'nextgen', 'yesno', 'nextgen', o, null, { last: true });
     if (c.expand) for (const k of alive) { yield* family(c, k, 'next'); yield* late(c, k, 1); }
     const key = 'readback:' + live(c).map((p) => p.id + (p.name || p.latin || '')).join('|');
@@ -247,7 +253,7 @@
   function born(c, p, ps, said, couple) { // add children, never twice
     for (const x of ps) {
       if (x.name && kids(c, p.id).some((k) => W.same(k.name, x.name))) continue;
-      const stray = x.name && others(c).find((k) => W.same(k.name, x.name) && !k.parents.length); // already mentioned, only not placed
+      const stray = x.name && others(c).find((k) => W.same(k.name, x.name) && !k.parents.length && !get(c, c.owner).parents.includes(k.id)); // already mentioned, only not placed; the owner's father is not somebody's lost child
       if (stray) { place(c, stray, p, couple); for (const f of ['sex', 'status', 'age']) if (stray[f] == null) stray[f] = x[f] == null ? null : x[f]; c.added.push(stray.id); } else addChild(c, p, facts(x, said), couple);
     }
   }
@@ -265,6 +271,7 @@
       }
       case 'heard': case 'readback': case 'fixName':
         if (val === true) { live(c).forEach((x) => { x.confirmed = true; }); c.fix = false; }
+        else if (val && val.add) { done = false; c.fix = false; born(c, p, val.add, S); const cl = c.claims[p.id], n = counted(c, p.id).length; if (cl && cl.n < n) { cl.was = cl.was || cl.n; cl.n = n; } } // remembered at the end
         else { done = false; if (val && val.rename) { for (const r of val.rename) { const x = get(c, r.id); if (x) { x.was = x.name; x.name = r.name; x.latin = r.latin || null; } } c.fix = false; } else c.fix = true; }
         break;
       case 'died': dead(p, val); break;
@@ -288,7 +295,7 @@
       case 'alive': case 'living': case 'adult': case 'adult1': {
         const no = new Set(val.not || []);
         if (val.no) break; // several people and only "no": the next questions ask about each
-        for (const id of q.ids) { const x = get(c, id); if (q.of === 'adult') { x.adult = !no.has(id); if (no.has(id) && val.age != null) x.age = val.age; } else if (no.has(id)) dead(x, val.when); else x.status = 'alive'; }
+        for (const id of q.ids) { const x = get(c, id); if (q.of === 'adult') { if (no.has(id) || !val.only) x.adult = !no.has(id); if (no.has(id) && val.age != null) x.age = val.age; } else if (no.has(id)) dead(x, val.when); else x.status = 'alive'; }
         break;
       }
       case 'clash': if (val === 'died') { p.diedWas = p.died; p.died = null; p.about = false; delete A['died:' + p.id]; done = false; } break;
@@ -321,10 +328,11 @@
     if (cl && cl.n < n) cl.n = n;
     if (cl && cl.daughters != null) cl.daughters = Math.max(cl.daughters, kids(c, p.id).filter((k) => k.sex === 'f').length);
   }
-  function skip(c0, q) {
+  function skip(c0, q, unnamed) { // unnamed: "उसका नाम नहीं रखा था"
     const c = copy(c0);
     c.added = [];
-    say(c, 'app', q.text); say(c, 'elder', { hi: 'पता नहीं', en: 'Not known' }, 'skipped');
+    say(c, 'app', q.text); say(c, 'elder', unnamed ? { hi: 'नाम नहीं रखा गया', en: 'Never named' } : { hi: 'पता नहीं', en: 'Not known' }, 'skipped');
+    if (unnamed && get(c, q.about)) get(c, q.about).unnamed = true;
     // Another daughter was mentioned but can't be named: she still goes on the tree.
     if (q.ask === 'daughterName') { c.want = null; girls(c, get(c, q.about), [{}], '', q.couple); const x = c.people[c.people.length - 1]; c.asked['name:' + x.id] = { r: 'skipped', text: { hi: `${who(c, x, 'hi')} का नाम`, en: `The name of ${who(c, x, 'en')}` } }; return c; }
     c.asked[q.key] = { r: 'skipped', text: q.text };
@@ -349,7 +357,7 @@
   // ---- changes made by hand ------------------------------------------------
   function edit(c0, id, d) {
     const c = copy(c0), p = get(c, id);
-    c.added = [];
+    c.added = []; c.fix = false; // corrected by hand: read the family back again, instead of asking which name is wrong
     if (!p) return c;
     if (d.name !== undefined && d.name !== p.name) p.latin = null;
     Object.assign(p, d);
@@ -363,6 +371,8 @@
     c.added = [];
     if (!p || p.id === c.owner) return c;
     const l = { hi: label(c, p, 'hi'), en: label(c, p, 'en') };
+    c.fix = false;
+    for (const k of Object.keys(c.asked)) if (p.parents.some((x) => k.startsWith('child:' + x + ':'))) delete c.asked[k]; // one fewer than was counted: ask again who is missing
     p.removed = { hi: who(c, p, 'hi'), en: who(c, p, 'en') };
     say(c, 'helper', { hi: `हाथ से हटाया: ${l.hi}`, en: `Taken off by hand: ${l.en}` });
     return c;
@@ -371,7 +381,7 @@
     const c = copy(c0), p = get(c, id);
     c.added = [];
     const x = as === 'spouse' ? addSpouse(c, p, d) : addChild(c, p, d);
-    x.from = 'hand';
+    x.from = 'hand'; c.fix = false;
     if (as !== 'spouse' && c.claims[id] && c.claims[id].n < counted(c, id).length) c.claims[id].n = counted(c, id).length;
     say(c, 'helper', { hi: `हाथ से जोड़ा: ${label(c, x, 'hi')}`, en: `Added by hand: ${label(c, x, 'en')}` });
     return c;
@@ -381,7 +391,7 @@
   const reply = (c, kind, p) => both(P().say[kind], (l) => ({ name: p ? who(c, p, l) : '' }));
   function ack(q, val) { // names, years and numbers are read straight back, because that is where speech goes wrong
     const S = P().say, say1 = (names) => both(S.name, (l) => ({ list: join(names.map((n) => (l === 'en' ? W.latin(n) : n)), l) }));
-    const names = val && val.people ? val.people.map((x) => x.name).filter(Boolean) : val && val.name ? [val.name] : val && val.rename ? val.rename.map((r) => r.name) : [];
+    const names = val && val.people ? val.people.map((x) => x.name).filter(Boolean) : val && val.name ? [val.name] : val && val.rename ? val.rename.map((r) => r.name) : val && val.add ? val.add.map((r) => r.name) : [];
     if (names.length) return say1(names);
     if (val && val.year) return both(S.year, { year: val.year });
     if (q.kind === 'count' && val) return val.n ? both(S.number, (l) => ({ n: W.num(val.n, l) })) : both(S.none);
@@ -417,7 +427,7 @@
         else if (cl.was && cl.was !== cl.n) O(`${h}: पहले ${W.num(cl.was)} ${what(cl, 'hi', cl.was)} ${cl.was === 1 ? 'कहा गया' : 'कहे गए'}, फिर ${cl.n ? W.num(cl.n) : 'कोई नहीं'}`, `${e}: first ${W.num(cl.was, 'en')} ${what(cl, 'en', cl.was)} ${were(cl.was)} mentioned, then ${cl.n ? W.num(cl.n, 'en') : 'none'}`);
         if (cl.daughters != null && d < cl.daughters) O(`${h}: ${W.num(cl.daughters)} ${cl.daughters === 1 ? 'बेटी बताई गई' : 'बेटियाँ बताई गईं'}, पर ${there(d)}`, `${e}: ${W.num(cl.daughters, 'en')} ${cl.daughters === 1 ? 'daughter was' : 'daughters were'} mentioned, ${are(d)}`, 'sisters');
       }
-      if (!p.name && !p.latin) O(`${h}: नाम चाहिए`, `${e}: name needed`);
+      if (!p.name && !p.latin) p.unnamed ? O(`${h}: नाम नहीं रखा गया था`, `${e}: was never named`) : O(`${h}: नाम चाहिए`, `${e}: name needed`);
       if (!p.status) O(`${h}: जीवित हैं या नहीं, यह पता नहीं`, `${e}: not known whether living`);
       if (p.status === 'dead' && !p.died) O(`${h}: देहांत का साल चाहिए`, `${e}: year of death needed`);
       if (p.about) O(`${h}: देहांत का साल अंदाज़े से है, ${p.died}`, `${e}: year of death is a guess, ${p.died}`);
@@ -442,13 +452,13 @@
     for (const p of tree) if (p.status === 'dead') paper('death:' + p.id, D.death, nm(p));
     for (const p of tree) if (minor(p)) paper('minor:' + p.id, D.minor, nm(p));
     const grownups = tree.filter((p) => p.status === 'alive' && !minor(p));
-    if (grownups.length) paper('id', D.id, (l) => ({ list: list(c, grownups, l) }));
+    if (grownups.length) paper('id:' + grownups.map((p) => p.id).join('+'), D.id, (l) => ({ list: list(c, grownups, l) }));
     paper('witness', D.witness);
 
     for (const p of grownups) if (p.id !== c.speaker) confirm.push({ hi: label(c, p, 'hi'), en: label(c, p, 'en') });
     const seen = new Set(), listed = (k) => /^(died|name|child|living|alive):/.test(k); // those gaps are already open points
     const notAsked = [...Object.keys(A).filter((k) => A[k].r === 'skipped' && !listed(k)).map((k) => A[k].text), ...pending(c).filter((q) => !listed(q.key)).map((q) => q.text)].filter((t) => !seen.has(t.en) && seen.add(t.en));
-    if (!c.expand) { const ks = kids(c, o.id).filter((x) => x.status !== 'dead' && !kids(c, x.id).length); if (ks.length) notAsked.push({ hi: `इनके बेटे-बेटियों के बारे में नहीं पूछा गया: ${list(c, ks, 'hi')}`, en: `Children of ${list(c, ks, 'en')}` }); }
+    if (!c.expand) { const ks = kids(c, o.id).filter((x) => x.status !== 'dead' && !minor(x) && !kids(c, x.id).length); if (ks.length) notAsked.push({ hi: `इनके बेटे-बेटियों के बारे में नहीं पूछा गया: ${list(c, ks, 'hi')}`, en: `Children of ${list(c, ks, 'en')}` }); }
     const away = [...others(c).filter((p) => p !== ownersFather(c)).map((p) => (p.name || p.latin ? { hi: `${label(c, p, 'hi')}, ${relation(c, p, 'hi')}`, en: `${label(c, p, 'en')}, ${p.kin ? p.kin.en : relation(c, p, 'en').toLowerCase()}` } : { hi: `${relation(c, p, 'hi')}, नाम पता नहीं`, en: `${relation(c, p, 'en')}, name not known` })),
       ...c.excluded.map((x) => ({ hi: `${x.name}: ${x.hi}`, en: `${x.latin || W.latin(x.name)}: ${x.en}` }))];
     return { stops, open, papers, confirm, notAsked, others: away };

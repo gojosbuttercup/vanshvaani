@@ -20,9 +20,9 @@
     const row = s && VV.rows(c).find((r) => r.id === s.id);
     return [
       [t('applicant'), s ? VV.label(c, s, lang) + (row ? ', ' + relation(c, row, lang) : '') : ''],
+      [t('home'), ''],
       [t('owner'), VV.label(c, o, lang)],
       [t('father'), f ? VV.label(c, f, lang) : ''],
-      [t('death'), o.died ? (o.about ? '~ ' : '') + o.died : ''],
     ];
   }
   const source = (k, lang, links) => { // where a requirement comes from, beside it
@@ -38,12 +38,12 @@
     const stops = s.stops.length ? `<section class="stops"><h3>${esc(t('person'))}</h3>${items(s.stops, lang, '', o.links)}</section>` : '';
     const lines = formLines(c, lang).map(([k, v]) => `<div><dt>${esc(k)}</dt><dd>${v ? esc(v) : `<i class="blank">${esc(t('toFill'))}</i>`}</dd></div>`).join('');
     const blanks = VV.pack.blanks.map((b) => `<li>${esc(b[lang])}</li>`).join('');
-    const table = rows.map((r) => `<tr><td>${r.n}</td><td class="nm" style="--d:${r.depth}">${VV.get(c, r.id).name || VV.get(c, r.id).latin ? esc(r.name[lang]) : `<i class="blank">${esc(t('nameNeeded'))}</i>`}</td><td>${esc(relation(c, r, lang))}</td><td>${esc(status(r, t))}</td></tr>`).join('');
+    const table = rows.map((r) => `<tr><td>${r.n}</td><td class="nm" style="--d:${r.depth}">${VV.get(c, r.id).name || VV.get(c, r.id).latin ? esc(r.name[lang]) : `<i class="blank">${esc(t(VV.get(c, r.id).unnamed ? 'noName' : 'nameNeeded'))}</i>`}</td><td>${esc(relation(c, r, lang))}</td><td>${esc(status(r, t))}</td></tr>`).join('');
     const papers = s.papers.map((p) => (o.tick
       ? `<li><label><input type="checkbox" data-have="${esc(p.key)}" id="have-${esc(p.key.replace(/\W/g, '-'))}"${p.have ? ' checked' : ''}> <span>${esc(p[lang])}</span></label>${source(p.src, lang, o.links)}</li>`
       : `<li class="box${p.have ? ' got' : ''}">${esc(p[lang])}${source(p.src, lang, o.links)}</li>`)).join('');
     const away = s.others.length ? `<section><h3>${esc(t('away'))}</h3>${items(s.others, lang, '')}</section>` : '';
-    const next = s.stops.some((x) => x.key === 'ownerAlive') ? '' : `<p class="next">${esc(t('doneSub'))}</p>`; // what to do with this paper
+    const next = s.stops.some((x) => x.key === 'ownerAlive') ? '' : `<p class="next">${esc(t(s.stops.length ? 'doneFirst' : 'doneSub'))}</p>`; // what to do with this paper
     return `${next}${stops}
 <div class="cols">
  <div>
@@ -66,9 +66,9 @@
   // The tree as fixed boxes and lines, for the saved file.
   function chipText(c, n, lang) {
     const t = T(lang);
-    if (n.gapOf) return { b: '?', s: n.more ? t('gapMore', { n: n.more }) : t('gap', { nth: VV.words.nth(n.nth, lang) }), cls: 'gap' };
+    if (n.gapOf) return { b: '?', s: n.more ? t('gapMore', { n: n.more }) : t('gap', { nth: VV.words.nth(n.nth, lang, c.claims[n.gapOf].daughters === c.claims[n.gapOf].n) }), cls: 'gap' };
     const p = VV.get(c, n.id), two = VV.spouses(c, (VV.blood(c, p) || {}).id).length > 1 ? p.parents.map((id) => VV.get(c, id)).find((x) => x && !VV.blood(c, x) && x.id !== c.owner) : null;
-    const extra = p.id === c.speaker ? t('telling') : p.status === 'dead' ? (t('late') && !(p.name || p.latin) ? (p.died ? t('died', { y: p.died }) : t('gone')) : p.died ? t('onChip', { y: p.died }) : t('noYear')) : p.age != null ? t('years', { n: p.age }) : two ? t(two.sex === 'm' ? 'fatherIs' : 'mother', { m: VV.label(c, two, lang) }) : '';
+    const extra = p.id === c.speaker ? t(p.sex === 'f' ? 'tellingF' : 'telling') : p.status === 'dead' ? (t('late') && !(p.name || p.latin) ? (p.died ? t('died', { y: p.died }) : t('gone')) : p.died ? t('onChip', { y: p.died }) : t('noYear')) : p.age != null ? t('years', { n: p.age }) : two ? t(two.sex === 'm' ? 'fatherIs' : 'mother', { m: VV.label(c, two, lang) }) : '';
     const named = p.name || p.latin;
     return { b: (p.status === 'dead' && named && t('late') ? t('late') + ' ' : '') + (named ? VV.label(c, p, lang) : t('unknown')), s: (p.id === c.owner ? t('ownerChip') : VV.relation(c, p, lang)) + (extra ? ', ' + extra : ''), cls: (p.id === c.owner ? 'own ' : '') + (p.status === 'dead' ? 'dead ' : '') + (named ? '' : 'noname') };
   }
@@ -99,10 +99,10 @@ ${fileBody(c, lang, { links: true })}
   }
   function fileText(c, lang) {
     const t = T(lang), s = VV.issues(c), out = ['VanshVaani', t('draft'), ''], block = (h, xs) => out.push(h, ...(xs.length ? xs.map((x) => '- ' + x) : ['- ' + t('nothing')]), '');
-    if (!s.stops.some((x) => x.key === 'ownerAlive')) out.push(t('doneSub'), '');
+    if (!s.stops.some((x) => x.key === 'ownerAlive')) out.push(t(s.stops.length ? 'doneFirst' : 'doneSub'), '');
     if (s.stops.length) block(t('person'), s.stops.map((x) => x[lang]));
     block(t('form'), [...formLines(c, lang).map(([k, v]) => `${k}: ${v || t('toFill')}`), ...VV.pack.blanks.map((b) => `${b[lang]}: ${t('toFill')}`)]);
-    out.push(t('tree'), ...VV.rows(c).map((r) => `${r.n}. ${'  '.repeat(r.depth)}${VV.get(c, r.id).name || VV.get(c, r.id).latin ? r.name[lang] : `(${t('nameNeeded')})`}, ${relation(c, r, lang)}, ${status(r, t)}`), '');
+    out.push(t('tree'), ...VV.rows(c).map((r) => `${r.n}. ${'  '.repeat(r.depth)}${VV.get(c, r.id).name || VV.get(c, r.id).latin ? r.name[lang] : `(${t(VV.get(c, r.id).unnamed ? 'noName' : 'nameNeeded')})`}, ${relation(c, r, lang)}, ${status(r, t)}`), '');
     block(t('papers'), s.papers.filter((p) => !p.have).map((x) => x[lang]));
     block(t('open'), s.open.map((x) => x[lang])); block(t('notAsked'), s.notAsked.map((x) => x[lang])); block(t('confirm'), s.confirm.map((x) => x[lang]));
     if (s.others.length) block(t('away'), s.others.map((x) => x[lang]));
