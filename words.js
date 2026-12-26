@@ -107,7 +107,7 @@
     let k = nums.findIndex((x) => x.n > 0 && x.n < 120 && YEARS.test(x.next));
     if (k >= 0 && / (साल|बरस|बरिस|बरख|वर्ष|years?|yrs?) (से |ही |तो |त |करीब |पूरे )*(पहले|पहिले|पहिने|पूर्व|हो गए|हो गये|हो गया|हो गइल|हो गेल|भेल|भइल|हुए|हुआ|बीत गए|बीत गया|ago|back) /.test(s)) {
       if (nums[k].n === 1 && k && nums[k - 1].end === nums[k].at - 1) k--; // "दस एक साल पहले" is about ten
-      return { year: now - nums[k].n, about: true };
+      return Object.assign({ year: now - nums[k].n, about: true }, / (?!आज |अब |अभी )\S+ से (\S+ ){1,2}(साल|बरस|बरिस|वर्ष|बरख) (पहले|पहिले|पहिने|पूर्व) /.test(s) ? { than: true } : {}); // "बाबूजी से दो साल पहले" may not count from today
     }
     const two = nums.find((x) => x.n > 0 && x.n < 100 && (/^(सन|सन्|in)$/.test(x.prev) || /^(में|मे)$/.test(x.next))); // "सन् सत्तासी में"
     return two ? { year: two.n > now % 100 ? 1900 + two.n : 2000 + two.n, about: rough } : null;
@@ -160,7 +160,7 @@
     return /^(देवी|कुमारी|खातून|बेगम|बीबी|बानो|परवीन|devi|kumari|khatun|khatoon|begum|bibi|bano|parveen|parvin)$/.test(z) ? 'f' : /^(कुमार|kumar)$/.test(z) ? 'm' : null;
   }
 
-  const STOP = new Set(split(`छूट छूटा छूटी छूटल छुट जोडना जोडने जोडनी पिताजी पिता बाबूजी बाबुजी बाउजी अब्बा अम्मा अम्मी मां माताजी माता दादा दादाजी दादी दादीजी नाना नानाजी नानी चाचा चाचाजी चाची ताऊ ताऊजी ताया ताई काका काकी
+  const STOP = new Set(split(`आया छूट छूटा छूटी छूटल छुट जोडना जोडने जोडनी पिताजी पिता बाबूजी बाबुजी बाउजी अब्बा अम्मा अम्मी मां माताजी माता दादा दादाजी दादी दादीजी नाना नानाजी नानी चाचा चाचाजी चाची ताऊ ताऊजी ताया ताई काका काकी
     बुआ फुआ फूफा फूफाजी मामा मामी मौसी मौसा ससुर ससुरजी सास जेठ जेठानी देवर देवरानी ननद साला साली पापा पापाजी
     अरे हां हा जी हंजी अच्छा तो बस मतलब देखिए सुनिए वो वह ऊ उ ये यह उसका उसकी उसके उनका उनकी उनके इसका इसकी इनका इनकी जिसका जिसकी जिनका नाम है हैं था थी थे एक और
     सबसे छोटी छोटा छोटे बड़ी बड़ा बड़े बीच बीचवाली मझली मझला मंझली मंझला बहन बहनें भाई बेटी बेटा बेटे बेटियां लड़की लड़का लड़के लड़कियां पुत्र पुत्री पत्नी पति घरवाली घरवाला बहू दामाद औरत आदमी बच्चा बच्चे बच्ची
@@ -203,9 +203,11 @@
     const w = x && (YEARS.test(x.next) ? x.after : x.next);
     return x ? { age: x.n, sex: w === 'का' ? 'm' : w === 'की' ? 'f' : null } : null;
   }
+  // "मैं कमला देवी मेरे पति गुज़र गए": he has died, not she. Such a death is left out here; who is living is asked later.
+  const THEIRS = new RegExp(` (मेरा|मेरी|मेरे|हमार|हमारा|हमारी|हमारे|उसका|उसकी|उसके|उनका|उनकी|उनके|इनका|इनकी|इनके|ओकर|उनकर|का|की|के|my|our|his|her|their|s) (${FEMALE}|${MALE}|मरद|बच्चा|बच्चे|child|baby)( (जी|भी|तो|ही|अब|पहले|बहुत|पिछले|साल|में|has|have|had|is|was|also|already|\\d+))*(${DEAD.source})`, 'g');
   // "अरे हाँ, सबसे छोटी बहन, रेखा, वो नहीं रही" gives रेखा, daughter, dead
   function person(text) {
-    const s = line(text), a = age(text);
+    const s = line(text).replace(THEIRS, ' '), a = age(text);
     return { name: name(text), sex: sex(text) || (a && a.sex) || null, status: DEAD.test(s) ? 'dead' : ALIVE.test(s) ? 'alive' : null, age: a ? a.age : null };
   }
   // One answer can name several people: "राकेश, पूजा और विकास". A part that starts with वो or उसकी

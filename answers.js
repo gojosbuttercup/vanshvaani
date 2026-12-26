@@ -172,7 +172,7 @@
     if (!val) return forget ? { skip: true, sure: only(text, PLAIN, FORGET) && !W.numbers(text).length } : null;
     const nums = W.numbers(text), years = new Set(nums.filter((x) => x.n >= 1850 && x.n <= VV.thisYear).map((x) => x.n));
     const other = / (अगले|अगला|उसके बाद|बाद में|से पहले|पहिने|next year|year after|year before|before that|after that) /.test(s) || (years.size > 1 && !/ (या|or) /.test(s)) || (!years.size && nums.filter((x) => x.n > 1).length > 1 && !/ (या|or) /.test(s) && nums[1].at - nums[0].end > 1);
-    return v(forget ? { year: val.year, about: true } : val, !other && !FIXED.test(s) && t.length <= 14);
+    return v(forget || val.than ? { year: val.year, about: true } : val, !other && !val.than && !FIXED.test(s) && t.length <= 14);
   }
 
   function aCount(text, s, t, v) {
@@ -192,7 +192,7 @@
   const names = (c, q) => new Set(q.ids.flatMap((id) => { const p = VV.get(c, id); return [...W.split(p.name || ''), ...W.split(p.latin || ''), ...W.split(W.latin(p.name || ''))]; }));
   const EVERYONE = / (दोनों|दुनू|दूनो|दुनो|सब|सभी|both|all) (लोग |जन |अब |ही |का |के |of them |are |have |were )*(गुजर|नहीं रह|नही रह|देहांत|निधन|स्वर्गवास|मर |चल बस|died|dead|expired|passed|no more)/, SOME = / (बाकी|सिर्फ|केवल|बस|अलावा|सिवा|others?|rest|except|but|only) /;
   function living(c, q, text, s, t, v) {
-    const gone = new Set(), fine = new Set(), one = q.ids.length === 1, several = new Set(W.numbers(text).filter((x) => x.n >= 1850 && x.n <= VV.thisYear).map((x) => x.n)).size > 1, when = several ? null : W.year(text, VV.thisYear);
+    const gone = new Set(), fine = new Set(), one = q.ids.length === 1, several = new Set(W.numbers(text).filter((x) => x.n >= 1850 && x.n <= VV.thisYear).map((x) => x.n)).size > 1, said = W.year(text, VV.thisYear), when = several || (said && said.than) ? null : said;
     let last = [], sure = !FIXED.test(s) && !DONT_KNOW.test(s) && !several;
     for (const seg of String(text).normalize('NFC').split(SEG)) {
       const u = W.split(seg), l = W.line(seg);
@@ -247,10 +247,11 @@
   // What was understood, said back as a question. Used when the reader is unsure and there is no AI to ask.
   function echo(c, q, val) {
     const E = VV.pack.echo, two = (k, f) => VV.both(E[k], f || {}), who = (ids) => (l) => ({ list: VV.list(c, ids.map((id) => VV.get(c, id)).filter(Boolean), l) });
+    const gone = new Set((val && val.people ? val.people : val && val.name ? [val] : []).filter((x) => x.name && x.status === 'dead').map((x) => x.name)), late = (n, l) => (gone.has(n) ? (l === 'en' ? 'the late ' : 'स्वर्गीय ') : '') + (l === 'en' ? W.latin(n) : n); // if a death is going to be written down, it is said back too
     const names = (val && val.people ? val.people : val && val.name ? [val] : []).map((x) => x.name).filter(Boolean);
     if (names.length === 1 && val.loose && / /.test(names[0])) return two('oneName', (l) => ({ name: l === 'en' ? W.latin(names[0]) : names[0] }));
     if (q.kind === 'spouse' && names.length > 1) return two('wives', (l) => ({ list: names.map((n) => (l === 'en' ? W.latin(n) : n)).join(l === 'en' ? ' and ' : ' और ') }));
-    if (names.length) return two(names.length > 1 ? 'names2' : 'names', (l) => ({ list: names.map((n) => (l === 'en' ? W.latin(n) : n)).join(', ') }));
+    if (names.length) return two(names.length > 1 ? 'names2' : 'names', (l) => ({ list: names.map((n) => late(n, l)).join(', ') }));
     if (val && val.add) return two('add', (l) => ({ name: VV.who(c, VV.get(c, c.owner), l), list: val.add.map((x) => (l === 'en' ? W.latin(x.name) : x.name)).join(', ') }));
     if (val && val.rename) return two('rename', (l) => ({ from: VV.label(c, VV.get(c, val.rename[0].id), l), to: l === 'en' ? W.latin(val.rename[0].name) : val.rename[0].name }));
     switch (q.kind) {

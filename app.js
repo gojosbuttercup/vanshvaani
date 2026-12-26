@@ -319,7 +319,7 @@
     if (S.sample || (!VV.live(S.c).length && !S.draft)) { wipe(); return next(); }
     const d = $('sure');
     d.innerHTML = `<h2 id="stitle">${esc(t('eraseQ'))}</h2><p>${esc(t('eraseSub'))}</p><div class="acts" style="margin-top:16px"><button type="button" class="go" data-act="erase">${esc(t('erase'))}</button><button type="button" data-act="keepit" autofocus>${esc(t('cancel'))}</button></div>`;
-    opened = Date.now(); deaf(); d.showModal();
+    deaf(); d.showModal();
   }
   function tell(k) { set('done', t(k)); setTimeout(() => { if ($('done').textContent === t(k)) set('done', ''); }, 6000); }
 
@@ -343,7 +343,7 @@
     const b = e.target.closest('button'); if (!b) return;
     // The second tap of a shaky hand must not answer a question nobody has read yet. Typing and the microphone cannot do that.
     const now = Date.now(), act = b.dataset.act === 'hush' ? 'hear' : b.dataset.act || b.id, key = act + '|' + b.dataset.v, soon = V.guard == null ? 700 : V.guard;
-    if (b.closest('dialog') && now - opened < soon) return e.preventDefault(); // nor press a button on a card that has only just opened under the finger
+    if (b.closest('#person') && now - opened < soon) return e.preventDefault(); // nor press a button on a name card that has only just opened under the finger
     if (act && b.closest('#ask') && ((act !== 'mic' && now - asked < soon) || (key === tapped.key && now - tapped.at < soon))) return e.preventDefault();
     tapped = { key, at: now };
     if (b.id === 'mic') return mic(); // nothing before this: the microphone needs the click itself

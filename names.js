@@ -126,6 +126,8 @@
       let l = u.a; while (l > s && !stop[l] && !BREAK.test(key[l - 1])) l--; let r = u.b; while (r < e && !stop[r] && !BREAK.test(key[r])) r++; const mine = []; for (let i = l; i < r; i++) if (child(i)) mine.push(i); const near = mine.length > 0, far = (i) => (i < u.a ? u.a - i : i - u.b + 1);
       let sex = null; const all = near ? mine : Array.from({ length: e - s }, (_, i) => s + i).filter(child); if (all.length) sex = GIRL.test(key[all.reduce((a, i) => (far(i) < far(a) ? i : a))]) ? 'f' : 'm'; else if (x.age != null) sex = x.sex;
       if (!sex) { const b = key[u.a - 1] || ''; sex = (u.a > s && (HE.test(b) ? 'm' : SHE.test(b) ? 'f' : null)) || W.sexOfName(name); }
+      const other = (ws) => ws.some((w, i) => ((W.small(w) > 0 && W.small(w) < 12 && !/^(साल|बरस|बरिस|महीने|महीना|दिन|years?|months?|days?)$/.test(ws[i + 1] || '')) || /^(दूसरा|दूसरी|तीसरा|तीसरी|चौथा|चौथी|पांचवां|पांचवी|छठा|another|other|third|fourth|fifth)$/.test(w)) && W.DEAD.test(' ' + ws.slice(i).join(' ') + ' '));
+      if (x.status === 'dead' && (other(key.slice(u.b, e)) || other(key.slice(s, u.a)))) x.status = null; // "गीता और एक बचपन में मर गया": that one has died, not गीता
       return { name, sex, status: x.status, age: x.age, s, e, a: u.a, b: u.b, own: all.length > 0, near: near ? [l, r] : null };
     });
     // "अनिल और सुनील बेटे हैं", "दो बेटियाँ मीना और गीता": the word is about all of them
