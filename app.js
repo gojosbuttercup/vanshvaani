@@ -10,6 +10,7 @@
   let asked = 0, tapped = {}; // when this question appeared, and the last button pressed
   let ai = null, aiKnown = false, downloads = null, stopAi = null, quiet = 0;
   const onClaude = !!(window.claude && window.claude.use), canRead = () => !!ai || !aiKnown; // can a whole story be read here?
+  const alive = () => VV.issues(S.c).stops.some((s) => s.key === 'ownerAlive');
   const t = (k, v) => VV.T(S.lang)(k, v), q = () => VV.next(S.c), say = (x) => x[S.lang];
 
   // ---- starting, saving, erasing -------------------------------------------
@@ -22,26 +23,41 @@
     c.added = [];
     Object.assign(S, { c, mode: 'ask', sample: true, past: [], marks: [], draft: '', said: '', notes: [] });
   }
-  const state = () => ({ c: S.c, lang: S.lang, mode: S.mode === 'read' ? 'story' : S.mode, sample: S.sample, draft: S.draft });
+  const state = () => ({ c: S.c, lang: S.lang, mode: S.mode === 'read' ? 'story' : S.mode, sample: S.sample, draft: W.hideIds(S.draft).text });
   function keep() { try { if (S.sample) sessionStorage.removeItem(KEY); else sessionStorage.setItem(KEY, JSON.stringify(state())); localStorage.setItem(KEY + '-lang', S.lang); } catch (e) { /* storage is off: the draft just lives in the page */ } }
   function wipe() { // on a shared tablet, nothing of the last family may stay, not even in hidden parts of the page
     for (const id of ['live', 'body', 'log', 'person', 'done']) $(id).textContent = '';
-    V.hush(); V.cancel(); if (stopAi) stopAi.abort(); try { sessionStorage.removeItem(KEY); } catch (e) { /* nothing kept */ } Object.assign(S, { c: VV.newCase(), mode: canRead() ? 'story' : 'ask', sample: false, past: [], marks: [], notes: [], guess: null, draft: '', said: '', live: '', busy: false }); }
+    V.hush(); drop(); if (stopAi) stopAi.abort(); try { sessionStorage.removeItem(KEY); } catch (e) { /* nothing kept */ } Object.assign(S, { c: VV.newCase(), mode: canRead() ? 'story' : 'ask', sample: false, past: [], marks: [], notes: [], guess: null, draft: '', said: '', live: '', busy: false, voice: false });
+    if (S.copied) { S.copied = false; navigator.clipboard.writeText('').catch(() => { /* not allowed just now */ }); } // nor in what "paste" would bring back
+  }
 
   // ---- answering -----------------------------------------------------------
   const fresh = (before, after) => { const had = new Set(VV.issues(before).stops.map((s) => s.key)); return VV.issues(after).stops.filter((s) => !had.has(s.key)).map((s) => Object.assign({ warn: true }, s)); };
-  function step(c, notes) { V.cancel(); S.past.push(S.c); const more = fresh(S.c, c); S.c = c; S.notes = [...(notes || []).filter(Boolean), ...more]; S.marks = []; S.guess = null; S.said = ''; S.draft = ''; S.sample = S.sample && S.past.length < 400; keep(); }
-  function next() { asked = Date.now(); const Q = q(); render(); $('live').textContent = S.mode !== 'ask' ? '' : S.guess ? say(S.guess.back) : [...S.notes.map(say), Q ? say(Q.text) : t('doneTitle')].join(' '); if ($('ask').getBoundingClientRect().top < -30) $('ask').scrollIntoView({ block: 'start' }); talk(); } // the new question is always in view
+  const drop = () => { clearTimeout(quiet); V.cancel(); S.live = ''; S.opening = false; }; // whoever pressed a button is not speaking: forget what the microphone is still hearing
+  function step(c, notes) { drop(); S.past.push(S.c); const more = fresh(S.c, c); S.c = c; S.notes = [...(notes || []).filter(Boolean), ...more]; S.marks = []; S.guess = null; S.said = ''; S.draft = ''; S.sample = S.sample && S.past.length < 400; keep(); }
+  function next() { asked = Date.now(); const Q = q(); render(); $('live').textContent = S.mode !== 'ask' ? '' : S.guess ? say(S.guess.back) : [...S.notes.map(say), Q ? say(Q.text) : t(alive() ? 'stopTitle' : 'doneTitle')].join(' '); if ($('ask').getBoundingClientRect().top < -30) $('ask').scrollIntoView({ block: 'start' }); talk(); } // the new question is always in view
   function apply(Q, val, said, extra) {
     let c = VV.answer(S.c, Q, val, said), notes = [VV.ack(Q, val)];
     if (extra && extra.leave) for (const id of c.added) { const p = VV.get(c, id), r = VV.reply(c, p.sex === 'f' ? 'keep' : 'keepAny', p); c = VV.aside(VV.keep(c, p, said), '', r); notes.push(r); }
     step(c, notes);
   }
+  // An Aadhaar or bank number is taken out before anything else sees the words, and the person is told not to say it.
   async function submit(text) {
-    const id = W.hideIds(text), Q = q(); text = id.text.trim();
+    const id = W.hideIds(text);
+    if (!id.hidden) return take(text);
+    const rest = id.text.replace(/[\s,]*•+/g, ' ').trim(), no = VV.reply(S.c, 'noId');
+    if (W.split(rest).every((w) => W.STOP.has(w)) && !/ (हां|हं|नहीं|नही|ना|yes|yeah|no) /.test(W.line(rest))) { Object.assign(S, { draft: '', said: '', guess: null, notes: [no] }); return next(); }
+    await take(rest); S.notes = [no, ...S.notes]; next();
+  }
+  async function take(text) {
+    const Q = q(); text = text.trim();
     if (!text || S.busy) return;
-    if (S.guess && Q) { const y = W.allRight(text); if (y != null && W.split(text).length < 6 && !W.numbers(text).length && !W.people(text).length) return acts[y ? 'guessyes' : 'guessno'](); S.guess = null; }
-    if (id.hidden) S.notes = [VV.reply(S.c, 'noId')];
+    if (S.guess && Q) { // a number or name that was not in the question is a new answer: "पाँच थे", "सीता देवी है"
+      const y = W.allRight(text), b = S.guess.back, had = [...W.split(b.hi), ...W.split(b.en)], nums = W.numbers(b.hi).map((x) => x.n);
+      const other = W.numbers(text).some((x) => !nums.includes(x.n)) || W.people(text).some((p) => W.split(p.name).some((w) => !had.includes(w)));
+      if (y != null && !other && W.split(text).length < 6) return acts[y ? 'guessyes' : 'guessno']();
+      S.guess = null;
+    }
     if (!Q) return render();
     const r = VV.parse(S.c, Q, text);
     // A longer sentence may hold an answer as well as the share question, so the AI reads that one.
@@ -50,7 +66,7 @@
     if (r && r.known) { S.notes = [VV.both(VV.pack.say.known, { name: r.known })]; S.draft = S.said = ''; return next(); }
     if (r && r.skip && r.sure !== false) return acts.skip();
     if (r && r.leave && !r.val && (r.sure !== false || !ai)) {
-      const words = W.split(text), p = VV.live(S.c).find((x) => x.name && words.some((w) => w === W.split(x.name)[0] || w === W.split(x.latin || '')[0])) || VV.get(S.c, Q.about), x = VV.reply(S.c, p && p.sex === 'f' ? 'keep' : 'keepAny', p);
+      const words = W.split(text), p = VV.live(S.c).find((x) => x.name && words.some((w) => w === W.split(x.name)[0] || w === W.split(x.latin || '')[0])) || (/^(child|daughters|count)$/.test(Q.kind) || Q.about === S.c.owner || W.sex(text) || W.people(text).length ? null : VV.get(S.c, Q.about)), x = p ? VV.reply(S.c, p.sex === 'f' ? 'keep' : 'keepAny', p) : VV.both(VV.pack.say.keepWho); // "don't write her name", before she was named, is not about the father
       S.past.push(S.c); S.c = VV.aside(VV.keep(S.c, p, text), text, x); S.notes = [x]; S.draft = S.said = ''; keep(); return next();
     }
     if (r && r.sure) { apply(Q, r.val, text, r); return next(); }
@@ -129,7 +145,7 @@
     if (!S.voice || S.mode !== 'ask' || !V.can(S.lang)) return;
     const Q = q(), quote = Q && Q.quote ? t('quote', { q: Q.quote }) : '';
     if (S.guess && Q) return V.say(say(S.guess.back), S.lang);
-    V.say([...S.notes.map(say), quote, Q ? say(Q.text) : say(VV.pack.say.done), ...(Q ? [] : VV.issues(S.c).stops.map(say))].filter(Boolean).join(' '), S.lang);
+    V.say([...S.notes.map(say), quote, Q ? say(Q.text) : alive() ? '' : say(VV.pack.say.done), ...(Q ? [] : VV.issues(S.c).stops.map(say))].filter(Boolean).join(' '), S.lang);
   }
   function mic() {
     clearTimeout(quiet);
@@ -171,7 +187,7 @@
       case 'check': return Q.ask === 'fixName' ? btn('val', t('allRight'), '', 'true') : two(t('allRight'), t('notRight'));
       case 'daughters': return btn('val', t('yes'), '', '{"yes":true,"people":[]}') + btn('val', t('no'), '', '{"yes":false}');
       case 'choice': return Q.options.map((o) => btn('val', say(o), '', JSON.stringify(o.v))).join('');
-      case 'spouse': return btn('val', t(Q.ask === 'otherWife' ? 'nobodyElse' : 'neverMarried'), '', '{"none":true}');
+      case 'spouse': return btn('val', t(Q.ask === 'otherWife' ? 'no' : 'neverMarried'), '', '{"none":true}');
       case 'child': return btn('val', t('nobodyElse'), '', '{"none":true}');
       case 'count': return Array.from({ length: 9 }, (_, n) => btn('val', n, '', `{"n":${n},"daughters":${n ? null : 0}}`)).join('');
       case 'group': {
@@ -192,10 +208,10 @@
     if (S.mode === 'read') return `<h2>${esc(t('reading'))}</h2><p class="sub" id="readsub">${esc(t('readingNone'))}</p><div class="wait"></div><div class="found" id="found"></div><div class="quick">${btn('halt', t('stop'))}</div>`;
     const Q = q(), back = S.past.length ? btn('back', t('back')) : '', hear = V.can(S.lang) ? btn(V.speaking ? 'hush' : 'hear', t(V.speaking ? 'hush' : 'hear')) : '';
     if (!Q) {
-      const stops = VV.issues(S.c).stops, alive = stops.some((s) => s.key === 'ownerAlive');
-      return `<h2>${esc(t(alive ? 'stopTitle' : 'doneTitle'))}</h2><p class="sub">${esc(alive ? say(VV.pack.stops.ownerAlive) : t('doneSub'))}</p>${alive ? '' : notes(stops.map((s) => Object.assign({ warn: true }, s)))}<div class="quick">${btn('file', t('seeFile'), 'main')}</div><div class="row">${hear}${back}</div>`;
+      const stops = VV.issues(S.c).stops, off = alive();
+      return `<h2>${esc(t(off ? 'stopTitle' : 'doneTitle'))}</h2><p class="sub">${esc(off ? say(VV.pack.stops.ownerAlive) : t('doneSub'))}</p>${off ? '' : notes(stops.map((s) => Object.assign({ warn: true }, s)))}<div class="quick">${btn('file', t('seeFile'), 'main')}</div><div class="row">${hear}${back}</div>`;
     }
-    if (S.guess) return `<p class="quote">${esc(t('heardAs', { q: S.guess.said }))}</p><h2>${esc(say(S.guess.back))}</h2>${S.lang === 'hi' ? `<p class="sub" lang="en">${esc(S.guess.back.en)}</p>` : ''}
+    if (S.guess) return `${notes()}<p class="quote">${esc(t('heardAs', { q: S.guess.said }))}</p><h2>${esc(say(S.guess.back))}</h2>${S.lang === 'hi' ? `<p class="sub" lang="en">${esc(S.guess.back.en)}</p>` : ''}
       <div class="reply">${micButton()}<div class="quick">${btn('guessyes', t('yes'))}${btn('guessno', t('no'))}</div></div><p class="heard" id="heard"></p>`;
     const left = VV.left(S.c), hint = S.sample && Q.kind === 'child' && S.past.length === 0 ? 'typeSample' : { name: 'typeName', child: 'typeName', spouse: 'typeName', year: 'typeYear' }[Q.kind] || 'typeHint';
     const quickly = quick(Q);
@@ -274,7 +290,7 @@
       <label>${esc(t('name'))}<input type="text" id="pname" autocomplete="off" value="${esc(p.name || '')}"></label>
       ${pick('sex', [['m', t('man')], ['f', t('woman')]], p.sex)}
       ${pick('status', [['alive', t('alive')], ['dead', t('gone')], ['', t('unknown')]], p.status)}
-      <label id="pyearrow"${p.status === 'dead' ? '' : ' hidden'}>${esc(t('year'))}<input type="number" id="pyear" inputmode="numeric" min="1850" max="${VV.thisYear}" value="${p.died || ''}"></label>
+      <label id="pyearrow"${p.status === 'dead' ? '' : ' hidden'}>${esc(t('year'))}<input type="number" id="pyear" inputmode="numeric" min="1850" max="${VV.thisYear}" value="${esc(p.died || '')}"></label>
       <fieldset id="pyoungrow"${p.status === 'dead' ? ' hidden' : ''}><label><input type="checkbox" id="pyoung"${VV.minor(Object.assign({ age: null, adult: null }, p)) ? ' checked' : ''}><span>${esc(t('young'))}</span></label></fieldset>
       <div class="acts"><button class="go" value="save">${esc(t('save'))}</button><button value="cancel" formnovalidate>${esc(t('cancel'))}</button></div>
       ${as ? '' : `<div class="acts more"><button type="button" data-act="addchild" data-v="${esc(id)}">${esc(t('addChild'))}</button><button type="button" data-act="addspouse" data-v="${esc(id)}">${esc(t('addSpouse'))}</button>${id === S.c.owner ? '' : `<button type="button" class="bad" data-act="takeoff" data-v="${esc(id)}">${esc(t('takeOff'))}</button><p class="small">${esc(t('takeOffNote'))}</p>`}</div>`}</form>`;
@@ -282,12 +298,12 @@
     if (as) $('pname').focus();
   }
   function savePerson(f) {
-    const id = f.dataset.id, as = f.dataset.as, val = (n) => { const e = f.querySelector(`[name=${n}]:checked`); return e && e.value ? e.value : null; }, name = $('pname').value.trim() || null, status = val('status'), y = +$('pyear').value;
+    const id = f.dataset.id, as = f.dataset.as, val = (n) => { const e = f.querySelector(`[name=${n}]:checked`); return e && e.value ? e.value : null; }, typed = W.hideIds($('pname').value), name = typed.text.replace(/[\s,]*•+/g, '').trim() || null, status = val('status'), y = +$('pyear').value;
     const d = { name, sex: val('sex'), status, died: status === 'dead' && y >= 1850 && y <= VV.thisYear ? y : null, about: false };
     const young = $('pyoung').checked, was = as ? null : VV.get(S.c, id);
     if (!was || young !== VV.minor(was)) { d.adult = young ? false : was ? true : null; if (was && was.age != null && young === false) d.age = null; }
     if (as) { if (name || d.sex) step(VV.attach(S.c, id, as, d)); } else step(VV.edit(S.c, id, d));
-    S.notes = S.notes.filter((n) => n.warn); render();
+    S.notes = [...(typed.hidden ? [VV.reply(S.c, 'noId')] : []), ...S.notes.filter((n) => n.warn)]; render();
   }
   function confirmErase() {
     if (S.sample || (!VV.live(S.c).length && !S.draft)) { wipe(); return next(); }
@@ -302,9 +318,9 @@
     val: (v, b) => { const Q = q(); if (!Q) return; S.typed = false; apply(Q, JSON.parse(v), b.textContent); next(); },
     mark: (v) => { S.marks = S.marks.includes(v) ? S.marks.filter((x) => x !== v) : [...S.marks, v]; S.typed = false; render(); const b = document.querySelector(`[data-act=mark][data-v="${CSS.escape(v)}"]`); if (b) b.focus({ preventScroll: true }); },
     guessyes: () => { const g = S.guess; S.guess = null; if (g.skip) return acts.skip(); apply(q(), g.val, g.said, g); if (g.long) S.notes.push(VV.both(VV.pack.say.oneAtATime)); next(); },
-    guessno: () => { const g = S.guess; S.draft = g.said; S.guess = null; S.notes = g.names ? [VV.both(VV.pack.say.apart)] : []; next(); },
+    guessno: () => { const g = S.guess; S.draft = g.said; S.guess = null; drop(); S.notes = g.names ? [VV.both(VV.pack.say.apart)] : []; next(); },
     skip: () => { const Q = q(); if (!Q) return; if (Q.ask === 'owner') { S.notes = [VV.both(VV.pack.say.needOwner)]; S.draft = S.said = ''; } else step(VV.skip(S.c, Q)); next(); }, // without the owner there is no tree to draw
-    back: () => { V.cancel(); S.c = S.past.pop() || S.c; S.c.added = []; S.notes = []; S.marks = []; S.guess = null; S.draft = S.said = ''; keep(); V.hush(); next(); },
+    back: () => { drop(); S.c = S.past.pop() || S.c; S.c.added = []; S.notes = []; S.marks = []; S.guess = null; S.draft = S.said = ''; keep(); V.hush(); next(); },
     hear: () => { S.voice = true; talk(); }, hush: () => { V.hush(); },
     draw: () => readStory(), one: () => oneByOne(), halt: () => { if (stopAi) stopAi.abort(); },
     sample: () => { sample(); keep(); render(); }, file: () => { $('file').scrollIntoView({ behavior: 'smooth' }); $('file').focus({ preventScroll: true }); },
@@ -324,12 +340,12 @@
     if (b.id === 'lang') { V.hush(); S.lang = S.lang === 'hi' ? 'en' : 'hi'; keep(); next(); }
     if (b.id === 'fresh') confirmErase();
     if (b.id === 'save') downloads({ filename: 'VanshVaani draft.html', data: VV.fileDoc(S.c, S.lang) }).then(() => tell(onClaude ? 'saved' : 'savedHere'), (x) => { if (!x || x.code !== 'declined') tell('notSaved'); });
-    if (b.id === 'copy') navigator.clipboard.writeText(VV.fileText(S.c, S.lang)).then(() => tell('copied'), () => tell('notCopied'));
+    if (b.id === 'copy') navigator.clipboard.writeText(VV.fileText(S.c, S.lang)).then(() => { S.copied = !S.sample; tell('copied'); }, () => tell('notCopied'));
   });
   document.addEventListener('submit', (e) => {
     e.preventDefault();
     const f = e.target;
-    if (f.dataset.form === 'answer') { S.typed = true; S.draft = $('answer').value; submit(S.draft); }
+    if (f.dataset.form === 'answer') { drop(); S.said = ''; S.typed = true; S.draft = $('answer').value; submit(S.draft); }
     if (f.dataset.form === 'person') { $('person').close(); if (!e.submitter || e.submitter.value === 'save') savePerson(f); }
   });
   document.addEventListener('input', (e) => { if (e.target.id === 'answer' || e.target.id === 'story') { S.draft = e.target.value; readyToDraw(); } });

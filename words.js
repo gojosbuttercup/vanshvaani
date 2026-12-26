@@ -78,6 +78,7 @@
     for (; i < t.length; i++) {
       const at = i;
       let n;
+      if (t[i] === 'दो' && /^(लिख|कर|रख|बता|बोल|जोड|छोड|हटा|रहने|होने|जाने|दे|डाल)$/.test(t[i - 1] || '')) continue; // "लिख दो" is "write it down", not two
       if (HAZAR.has(t[i])) { n = 1; i--; } else if (small(t[i]) == null) continue; else { i--; n = take(); }
       const word = t[i];
       if (HAZAR.has(t[i + 1])) {
@@ -129,9 +130,10 @@
   // "Is everything right?" In "कोई गलती नहीं" the "नहीं" is good news.
   function allRight(text) {
     const s = line(text);
-    if (/(गलती|गलत|कमी|दिक्कत) (कुछ |कोई |भी )*(नहीं|नही|नाहीं|नइखे|नै|नहि) |(नहीं|नही) (कोई|कुछ) (गलती|दिक्कत|कमी) | (no|not|nothing|without) (\S+ )?(mistakes?|wrong|problems?|errors?|issues?) /.test(s)) return true;
+    if (/(गलती|गलत|कमी|दिक्कत) (कुछ |कोई |भी )*(नहीं|नही|नाहीं|नइखे|नै|नहि) |(नहीं|नही) (कोई|कुछ) (गलती|दिक्कत|कमी) | (no|not|nothing|without) (\S+ )?(mistakes?|problems?|errors?|issues?) | (nothing|not) (\S+ )?wrong /.test(s)) return true; // "no, wrong" is a no
     if (/गलत|गलती|गडबड|कमी|दिक्कत|mistake|wrong|incorrect|problem|error/.test(s)) return false;
     if (/ (सब|सारे|सभी|सारा) (नाम )?(सही|ठीक|सहिये|ठीके) (?!नहीं|नही|नइखे|नै)| (all|everything|names) (names )?(are |is |r )?(fine|good|ok|okay|right|correct|perfect) /.test(s) && !/ (not|all but|except) /.test(s)) return true;
+    if (/^ (ok|okay|ओके|यस|राइट|करेक्ट) /.test(s) && !NO.test(s)) return true;
     return yesNo(text);
   }
   // "Was there another?" In "हाँ थी, मीना, वो नहीं रही" the "नहीं" belongs to her death, so it is a yes.
@@ -179,12 +181,12 @@
     हूं हु खुद am myself हेलो हैलो नमस्ते नमस्कार प्रणाम सलाम hello hi hey namaste test testing टेस्ट टेस्टिंग हसबैंड हस्बैंड वाइफ फादर मदर ब्रदर सिस्टर डॉटर unknown
     बीवी उसको उनको हमको हमें मुझे सो थे मैंने हमने उसने उन्होंने उसने ज़रा जरा रुकिए रुको थोड़ा देर पानी चाय मने अपन कुछ सिर्फ़ केवल बाक़ी लेकिन मगर हिस्सा हिस्से मिलेगा ज़रूरत लिखना लिखने मत हटा हटाओ छोड़ छोड़िए छोड़ो जोड़ बोलिए बोलो बोला बताइए बताओ कहा दोबारा अरे कैसे कब कितना कितनी कितने किसको किसका`));
   // These belong to the name when the next word says so: माता प्रसाद, छोटे लाल.
-  const JOINS = { माता: /^(प्रसाद|दीन|बदल|शरण|दयाल|भीख)/, छोटे: /^(लाल|lal)/, बडे: /^(लाल|lal)/ };
+  const JOINS = { माता: /^(प्रसाद|दीन|बदल|शरण|दयाल|भीख)/, छोटे: /^(लाल|lal)/, बडे: /^(लाल|lal)/, कुल: /^भूषण/, kul: /^bhushan/ };
 
   const SURNAME = /^(devi|kumari|kumar|singh|sinh|sinha|prasad|yadav|lal|ram|khatun|begum|bibi|bai|sah|shah|sao|mahto|mahato|jha|mishra|sharma|verma|gupta|thakur|das|paswan|manjhi|rai|roy|tiwari|pandey|pandit|dubey|chaudhary|choudhary|ansari|khan|ali)$/;
   // Which words can be part of a name.
   function nameWords(raw, key) {
-    const ok = (i) => !/^(वाली|वाला|वाले)$/.test(key[i + 1] || '') && ((JOINS[key[i]] && JOINS[key[i]].test(key[i + 1] || '')) || (i > 0 && /^das$/i.test(raw[i]) && ok(i - 1)) || (!STOP.has(key[i]) && small(key[i]) == null && !SAU.has(key[i]) && !HAZAR.has(key[i])));
+    const ok = (i) => !/^(वाली|वाला|वाले)$/.test(key[i + 1] || '') && ((JOINS[key[i]] && JOINS[key[i]].test(key[i + 1] || '')) || (i > 0 && /^das$/i.test(raw[i]) && !YEARS.test(key[i + 1] || '') && ok(i - 1)) || (!STOP.has(key[i]) && small(key[i]) == null && !SAU.has(key[i]) && !HAZAR.has(key[i])));
     const at = raw.map((_, i) => i).filter(ok);
     return at.some((i) => /^[A-Z]/.test(raw[i])) ? at.filter((i) => !/^[a-z]/.test(raw[i]) || SURNAME.test(raw[i])) : at; // in English, names have capitals: "my sister Rekha only"
   }
@@ -255,10 +257,11 @@
   }
   const same = (a, b) => !!a && !!b && split(a).join(' ') === split(b).join(' ');
 
-  // Twelve or more digits together look like an Aadhaar or bank number. Those are never kept.
-  const ID = /(?:\d[ -]?){11,}\d/g;
+  // Nine or more digits together look like a bank, Aadhaar or phone number, however they are spaced. Those are never kept. A list of years is.
+  const ID = /\d(?:[\s,.\/_–—-]{0,3}\d){8,}/g, isYear = (x) => x.length === 4 && +x >= 1850 && +x <= 2100;
+  const isId = (m) => { const g = m.split(/\D+/); return !g.every(isYear) && (g.join('').length > 11 || g.some((x) => x.length > 2 && !isYear(x))); };
   function hideIds(text) {
-    const s = String(text || ''), t = digits(s).replace(ID, '••••');
+    const s = String(text || ''), t = digits(s).replace(ID, (m) => (isId(m) ? '••••' : m));
     return t === digits(s) ? { text: s, hidden: false } : { text: t, hidden: true };
   }
 

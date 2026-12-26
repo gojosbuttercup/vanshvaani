@@ -49,7 +49,7 @@
     if (p.sex && !s.sex) s.sex = p.sex === 'f' ? 'm' : 'f';
     const n = spouses(c, p.id).length;
     if (n === 1) for (const k of kids(c, p.id)) if (k.parents.length === 1) k.parents.push(s.id);
-    if (n === 2) for (const k of kids(c, p.id)) if (k.from !== 'story') k.parents = [p.id]; // the first wife was only assumed to be the mother: now it is asked
+    if (n === 2 && core(c, p)) for (const k of kids(c, p.id)) if (k.from !== 'story') k.parents = [p.id]; // the first wife was only assumed to be the mother: now it is asked
     return s;
   }
 
@@ -339,7 +339,8 @@
   // The speaker asked to leave someone out. They stay, and the request is noted.
   function keep(c0, p, said) {
     const c = copy(c0);
-    if (p && !c.leaveOut.some((x) => x.id === p.id)) c.leaveOut.push({ id: p.id, said });
+    const id = p ? p.id : null; // null: someone who has not been named
+    if (!id || !c.leaveOut.some((x) => x.id === id)) c.leaveOut.push({ id, said });
     return c;
   }
 
@@ -430,7 +431,7 @@
       const a = A['clash:' + e.id]; // still being sorted out while the right year is being asked
       if (a && (a.r === 'skipped' || a.v === 'unsure' || A['paperYear:' + e.id])) unsettled = true;
     }
-    for (const x of c.leaveOut) { const p = get(c, x.id); if (p) O(`कहा गया कि ${who(c, p, 'hi')} का नाम न लिखा जाए। नाम रखा गया है।`, `Someone asked to leave ${label(c, p, 'en')} out. The name has been kept.`, 'sisters'); }
+    for (const x of c.leaveOut) { const p = x.id && get(c, x.id); if (!x.id) O(`किसी ऐसे व्यक्ति का नाम न लिखने को कहा गया जिनका नाम नहीं बताया: “${x.said}”`, `Someone asked to leave out a person who was not named: “${x.said}”`, 'sisters'); else if (p) O(`कहा गया कि ${who(c, p, 'hi')} का नाम न लिखा जाए। नाम रखा गया है।`, `Someone asked to leave ${label(c, p, 'en')} out. The name has been kept.`, 'sisters'); }
     if (c.sharesAsked) O('पूछा गया कि किसको कितना हिस्सा मिलेगा। यह अधिकारी से, या क़ानूनी मदद के नंबर 15100 पर पूछिए।', 'Someone asked how much each person will get. Ask the officer, or legal aid on 15100.', 'nalsa');
     for (const p of c.people) if (p.removed) O(`${p.removed.hi} का ज़िक्र हुआ था, फिर नाम हाथ से हटाया गया`, `${p.removed.en} was mentioned, then taken off by hand`);
     if (unsettled) stop('unsettled', S.unsettled);

@@ -45,10 +45,11 @@
     const why = { 'not-allowed': 'not_granted', 'service-not-allowed': 'not_granted', 'language-not-supported': 'unavailable', 'no-speech': 'nothing', network: 'offline', aborted: 'stopped' };
     const listen = (lang) => {
       let heard = '', wrong = null;
+      const mine = handlers; // whatever this one still sends after it was cancelled must not reach the next answer
       rec = new R(); rec.lang = TAG[lang] || lang; rec.interimResults = true; rec.continuous = !phone;
-      rec.onstart = () => handlers && handlers.ready();
+      rec.onstart = () => handlers && handlers === mine && handlers.ready();
       rec.onresult = (e) => {
-        if (!handlers) return;
+        if (!handlers || handlers !== mine) return;
         let live = '';
         if (phone) heard = live = Array.from(e.results, (r) => r[0].transcript.trim()).filter((x, i, all) => !(all[i + 1] || '').startsWith(x)).join(' ');
         else for (let i = e.resultIndex; i < e.results.length; i++) { const x = e.results[i][0].transcript; if (e.results[i].isFinal) handlers.final(' ' + x.trim()); else live += x; }
@@ -57,6 +58,7 @@
       rec.onerror = (e) => { wrong = why[e.error] || 'upstream_error'; };
       rec.onnomatch = () => { wrong = wrong || 'nothing'; }; // on Android, speech it could not make out
       rec.onend = () => {
+        if (handlers !== mine) return;
         if (phone && handlers && heard) handlers.final(' ' + heard);
         silent = heard ? 0 : silent + 1;
         if (phone && handlers && handlers.long && !stopped && silent < 3 && (!wrong || wrong === 'stopped' || wrong === 'nothing')) try { return listen(lang); } catch (e) { /* the browser would not start again */ }
@@ -64,7 +66,7 @@
       };
       rec.start();
     };
-    ears = { start: (lang) => { stopped = false; silent = 0; listen(lang); }, stop: () => { stopped = true; if (rec) rec.stop(); } };
+    ears = { start: (lang) => { stopped = false; silent = 0; listen(lang); }, stop: () => { stopped = true; if (rec) rec.stop(); }, drop: () => { stopped = true; if (rec) rec[rec.abort ? 'abort' : 'stop'](); } };
   }
   function speakWithBrowser(S) {
     if (!S || !g.SpeechSynthesisUtterance) return;
@@ -107,15 +109,17 @@
     return true;
   };
   V.stop = () => { if (V.listening) ears.stop(); };
-  V.cancel = () => { if (V.listening) { handlers = null; V.listening = false; ears.stop(); } }; // stop, and forget what was being said
+  V.cancel = () => { if (V.listening) { handlers = null; V.listening = false; (ears.drop || ears.stop)(); } }; // stop, and forget what was being said
   // Read aloud, 15100 is a phone number, not fifteen thousand, and 3(1) is a form.
   const aloud = (s, lang) => s.replace(/15100/g, lang === 'en' ? 'one five one double zero' : 'एक पाँच एक शून्य शून्य').replace(/3\(1\)/g, lang === 'en' ? 'three one' : 'तीन एक');
+  let saying = 0; // a cancelled sentence that ends late must not hide that a newer one is playing
   V.say = async (text, lang) => {
     if (!mouth || V.listening || !text) return false;
+    const mine = ++saying;
     V.speaking = true; V.change();
     try { await mouth.say(aloud(String(text), lang).slice(0, 1900), lang); return true; }
     catch (e) { if (e && e.code === 'not_granted') mouth = null; return false; }
-    finally { V.speaking = false; V.change(); }
+    finally { if (mine === saying) { V.speaking = false; V.change(); } }
   };
   V.hush = () => { if (mouth && V.speaking) try { mouth.stop(); } catch (e) { /* nothing was playing */ } };
 })(typeof globalThis !== 'undefined' ? globalThis : this);

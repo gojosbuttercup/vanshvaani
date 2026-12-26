@@ -40,6 +40,7 @@ header button{min-height:44px;padding:6px 16px;border-color:#ffffff66}
 .quick button:hover,.row button:hover{background:var(--neem2)}.quick .on{background:var(--on);color:#1e4d36}
 .quick.nums button{padding:8px 0;width:52px}.quick p{flex-basis:100%;color:var(--onsoft)}
 .heard{font-size:21px;line-height:1.45;min-height:1.45em}.heard i{font-style:normal;color:var(--onsoft)}
+.reply:has(.mic:not(.on))+.heard:empty{display:none}
 form.type{display:flex;flex-wrap:wrap;gap:8px}
 #ask input,#ask textarea{flex:1 1 150px;width:auto;min-height:52px;border:1.5px solid #ffffff80;border-radius:12px;background:#0000001f;color:var(--on);padding:10px 14px;font-size:18px;line-height:1.5}
 #ask textarea{width:100%;min-height:168px;resize:vertical}#ask ::placeholder{color:var(--onsoft);opacity:1}
