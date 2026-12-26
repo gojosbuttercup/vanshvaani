@@ -6,9 +6,9 @@
 <meta name="claude:search" content="VanshVaani turns a family story told aloud in Hindi into the family tree (vanshavali) needed for inherited land in Bihar. It asks one question at a time about anyone missing, checks the years, and fills a draft case file with papers and open points. A green panel with a large question and microphone sits beside a growing tree over fields. Also a spoken family tree maker for Form 3(1).">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex">
-<meta name="description" content="Tell your family story aloud. VanshVaani draws the family tree for inherited land in Bihar, asks who is missing, and drafts the case file.">
+<meta name="description" content="Answer simple questions about your family, aloud or by typing. VanshVaani draws the family tree for inherited land in Bihar, asks who is missing, and drafts the case file.">
 <meta property="og:title" content="VanshVaani वंशवाणी">
-<meta property="og:description" content="Tell your family story aloud. It draws the family tree for inherited land, asks who is missing, and drafts the case file.">
+<meta property="og:description" content="Answer simple questions about your family, aloud or by typing. It draws the family tree for inherited land in Bihar, asks who is missing, and drafts the case file.">
 <meta name="theme-color" content="#1e4d36">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%231e4d36'/%3E%3Cpath d='M32 24v8M32 32C32 38 17 36 17 42M32 32C32 38 47 36 47 42' fill='none' stroke='%23d3e6da' stroke-width='4' stroke-linecap='round'/%3E%3Crect x='21' y='11' width='22' height='14' rx='4' fill='%23fff'/%3E%3Crect x='7' y='41' width='20' height='13' rx='4' fill='%23fff'/%3E%3Crect x='37' y='41' width='20' height='13' rx='4' fill='%23f2a81d'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -27,8 +27,8 @@
   <p id="live" class="sr" aria-live="polite"></p>
   <section id="talk">
     <div id="ask">
-      <h2 lang="hi">आपने पाँच भाई-बहन कहे, पर नाम चार ही आए। पाँचवें का नाम क्या है?</h2>
-      <p class="sub" lang="en">You said five brothers and sisters, but I have four names. Who is the fifth?</p>
+      <h2 lang="hi">आपने पाँच भाई-बहन कहे, पर चार का ही नाम आया। पाँचवें का नाम क्या है?</h2>
+      <p class="sub" lang="en">You said five brothers and sisters, but I have four so far. Who is the fifth?</p>
     </div>
     <div id="tree">
       <svg id="fields" aria-hidden="true" preserveAspectRatio="xMidYMid slice" viewBox="0 0 1200 900"></svg>
@@ -61,6 +61,7 @@
 <dialog id="sure" aria-labelledby="stitle"></dialog>
 
 <script src="words.js"></script>
+<script src="names.js"></script>
 <script src="pack-bihar.js"></script>
 <script src="engine.js"></script>
 <script src="answers.js"></script>

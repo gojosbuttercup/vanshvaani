@@ -106,6 +106,7 @@
     return true;
   };
   V.stop = () => { if (V.listening) ears.stop(); };
+  V.cancel = () => { if (V.listening) { handlers = null; V.listening = false; ears.stop(); } }; // stop, and forget what was being said
   // Read aloud, 15100 is a phone number, not fifteen thousand, and 3(1) is a form.
   const aloud = (s, lang) => s.replace(/15100/g, lang === 'en' ? 'one five one double zero' : 'एक पाँच एक शून्य शून्य').replace(/3\(1\)/g, lang === 'en' ? 'three one' : 'तीन एक');
   V.say = async (text, lang) => {

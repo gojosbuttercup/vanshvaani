@@ -30,7 +30,7 @@
     दूसरी dusri doosri|दूसरा dusra doosra|पहली pehli pahli|तीसरी tisri teesri|फिर phir fir|बाद baad|लेकिन lekin|मगर magar|सिर्फ sirf|केवल kewal keval|अभी abhi|अब ab|क्या kya|कौन kaun kon|कैसे kaise|कब kab|
     कागज kagaz kagaj kaagaz|बचपन bachpan|अच्छा accha acha achha|अरे are arre arey|तो toh|मतलब matlab|लिखा likha|लिखे likhe|लिखी likhi|बनाए banaye|बनाई banayi banai|बनवाई banwayi banwai|बोलिए boliye|बोलो bolo|बोला bola|बताइए bataiye|बताओ batao|बता bata|कहा kaha|दोबारा dobara dubara|से se|
     एक ek|चार chaar|पांच paanch panch|छह chhe che chhah|सात saat|आठ aath|नौ nau|दस das|ग्यारह gyarah|बारह barah|तेरह terah|चौदह chaudah|पंद्रह pandrah|सोलह solah|सत्रह satrah|अठारह atharah|उन्नीस unnis|बीस bees|तीस tees|चालीस chalis|पचास pachas|
-    गोद godh|बिल्कुल bilkul|बहुत bahut bohot|बहू bahu|यही yahi yehi|इतने itne|इतना itna|वही wahi|अपना apna|अपनी apni|अपने apne|घर ghar|लोग log|वाली wali|वाला wala|वाले wale|किस kis|कहां kahan|मिनट minat|रुकिए rukiye ruko|बेऔलाद beaulad`.split('|')) { const [hi, ...en] = row.trim().split(/\s+/); for (const e of en) ROMAN.set(e, hi); }
+    गोद godh|पुरुष purush|महिला mahila|औरत aurat|मर्द mard|आदमी aadmi admi|बिल्कुल bilkul|बहुत bahut bohot|बहू bahu|यही yahi yehi|इतने itne|इतना itna|वही wahi|अपना apna|अपनी apni|अपने apne|घर ghar|लोग log|वाली wali|वाला wala|वाले wale|किस kis|कहां kahan|मिनट minat|रुकिए rukiye ruko|बेऔलाद beaulad`.split('|')) { const [hi, ...en] = row.trim().split(/\s+/); for (const e of en) ROMAN.set(e, hi); }
   // English words too, so these count as Hindi only beside other Hindi ones: "do bete" is two sons, "I do" is not.
   const EITHER = new Map(Object.entries({ ha: 'हां', do: 'दो', teen: 'तीन', char: 'चार', me: 'में', mein: 'में', main: 'मैं', mai: 'मैं', to: 'तो', hi: 'ही', mere: 'मेरे', par: 'पर', pe: 'पर', bas: 'बस', base: 'बसे', god: 'गोद', na: 'ना', so: 'सो', the: 'थे', ma: 'मां', sal: 'साल', case: 'केस', sau: 'सौ' }));
   function split(s) {
@@ -113,7 +113,8 @@
   }
 
   // ---- yes, no, living, dead -----------------------------------------------
-  const DEAD = /(नहीं|नही|न) (रह|रहे|रही|रहा|रहीं) |इस दुनिया में (नहीं|नही)|अब (नइखी|नइखे|नइखन|नै छथि|नहि छथि|ना बाडी|ना बाडे)|गुजर|देहांत|देहान्त|निधन|स्वर्गवास|स्वर्गीय|चल बस|मृत्यु|मर (ग|चु)|मरि ग|मरल|मरला|मुअल|मुइल|चल गइल|मौत|खत्म हो|शांत हो| died | dead | expired | passed away | passed | late | no more | deceased | left us | left this world | not alive | not living | no longer living | no longer alive | not with us /;
+  // Whole words only. "मोहन रह रहा है" holds "न रह", मृत्युंजय is a name, and गुजरात is where many sons work: none of them has died.
+  const DEAD = / (नहीं|नही|न) (रह|रहे|रही|रहा|रहीं) | इस दुनिया में (नहीं|नही)| अब (नइखी|नइखे|नइखन|नै छथि|नहि छथि|ना बाडी|ना बाडे)| गुजर(?!ात)| देहांत| देहान्त| निधन| स्वर्गवास| स्वर्गीय| चल बस| मृत्यु(?!ं)| मर (ग|चु)| मरि ग| मरल| मरला| मुअल| मुइल| चल गइल| मौत| खत्म हो| खतम हो| शांत हो| died | dead | expired | passed (?!.{0,16}(matric|class|exam|school|college|inter|degree|test|board|standard|th |b\.?a |m\.?a |bsc|bcom))| late | no more | deceased | left us | left this world | not alive | not living | no longer living | no longer alive | not with us /;
   const DEAD_ALL = new RegExp(DEAD.source, 'g');
   const ALIVE = /जीवित|जिंदा|जिन्दा|जीयत|जियत|जिबैत| alive | living /;
   const NO = / (नहीं|नही|नाहीं|नाहि|नहि|नै|नइखे|नइखन|no|nope|nahi|nahin|nai|not|never|none|nobody|didn t|doesn t|don t|isn t|wasn t|aren t|weren t|hasn t|haven t|didnt|doesnt|isnt|wasnt) |^ (ना|न|मत) | (न|ना) (था|थी|थे|है|हैं|हुआ|हुई|हुए) /;
@@ -141,14 +142,20 @@
   }
 
   // ---- people --------------------------------------------------------------
-  const FEMALE = 'बेटी|बेटियां|बेटियों|बहन|बहिन|बहनें|लडकी|लडकियां|पुत्री|बिटिया|दीदी|बुआ|फुआ|पत्नी|घरवाली|मेहरारू|कनियां|बहू|मां|अम्मा|अम्मी|माता|माताजी|दादी|नानी|चाची|ताई|काकी|मौसी|मामी|सास|महिला|औरत|daughters?|sisters?|girls?|wife|mother|grandmother|aunt|mom|mummy|female|beti|behan';
-  const MALE = 'बेटा|बेटे|बेटों|बेटवा|भाई|भाय|भइया|लडका|लडके|पुत्र|भैया|पति|घरवाला|मरद|पिता|पिताजी|बाबूजी|बाबुजी|दादा|दादाजी|नाना|नानाजी|चाचा|चाचाजी|काका|ताऊ|ताऊजी|मामा|मौसा|फूफा|ससुर|ससुरजी|अब्बा|पापा|पापाजी|आदमी|sons?|brothers?|boys?|husband|father|grandfather|uncle|dad|papa|male|beta|bhai';
+  const FEMALE = 'बेटी|बेटियां|बेटियों|बहन|बहिन|बहनें|लडकी|लडकियां|पुत्री|बिटिया|दीदी|बुआ|फुआ|पत्नी|घरवाली|मेहरारू|कनियां|बहू|मां|अम्मा|अम्मी|माता|माताजी|दादी|नानी|चाची|ताई|काकी|मौसी|मामी|सास|महिला|औरत|स्त्री|वाइफ|मदर|सिस्टर|डॉटर|daughters?|sisters?|girls?|wife|mother|grandmother|aunt|mom|mummy|female|woman|beti|behan';
+  const MALE = 'बेटा|बेटे|बेटों|बेटवा|भाई|भाय|भइया|लडका|लडके|पुत्र|भैया|पति|घरवाला|मरद|पिता|पिताजी|बाबूजी|बाबुजी|दादा|दादाजी|नाना|नानाजी|चाचा|चाचाजी|काका|ताऊ|ताऊजी|मामा|मौसा|फूफा|ससुर|ससुरजी|अब्बा|पापा|पापाजी|आदमी|पुरुष|पुरूष|मर्द|हसबैंड|हस्बैंड|फादर|ब्रदर|sons?|brothers?|boys?|husband|father|grandfather|uncle|dad|papa|male|man|beta|bhai';
   const F = new RegExp(` (${FEMALE}) `), M = new RegExp(` (${MALE}) `);
   // In "पिताजी की बहन" only the sister counts, and in "बेटी है, बेटा नहीं" only the daughter.
   const OWNER_OF = new RegExp(` \\S+ (का|की|के|s)(?= (${FEMALE}|${MALE}) )`, 'g'), NOT_THAT = new RegExp(` (${FEMALE}|${MALE}) (नहीं|नही|ना)(?= )`, 'g');
   function sex(text) {
     const s = line(text).replace(OWNER_OF, '').replace(NOT_THAT, ''), f = s.search(F), m = s.search(M);
     return f < 0 && m < 0 ? null : m < 0 ? 'f' : f < 0 ? 'm' : f < m ? 'f' : 'm';
+  }
+
+  // Some second names say it by themselves: "सीता देवी", "नूर जहाँ बेगम", "अनिल कुमार". Only as the last word: देवी लाल is a man.
+  function sexOfName(name) {
+    const w = split(name || ''), z = w.length > 1 ? w[w.length - 1] : '';
+    return /^(देवी|कुमारी|खातून|बेगम|बीबी|बानो|परवीन|devi|kumari|khatun|khatoon|begum|bibi|bano|parveen|parvin)$/.test(z) ? 'f' : /^(कुमार|kumar)$/.test(z) ? 'm' : null;
   }
 
   const STOP = new Set(split(`पिताजी पिता बाबूजी बाबुजी बाउजी अब्बा अम्मा अम्मी मां माताजी माता दादा दादाजी दादी दादीजी नाना नानाजी नानी चाचा चाचाजी चाची ताऊ ताऊजी ताया ताई काका काकी
@@ -169,16 +176,20 @@
     expired gone longer still now before after ago long back year years old big small little left lost only also too all both every any some someone else other others than if because since until about around
     write written add include put leave out remove skip forgot forget remember let wait sorry again repeat say tell told married unmarried baby infant birth childhood young age adult minor people person family
     छोटकी छोटका बड़की बड़का मझिला मझिली सगी सगा माई मइया हमर हुनकर हुनक ओहि एगो एकटा छलीह छलि छल रहनि रहथि बहुत यही वही घर किस कहां मिनट इतने इतना
+    हूं हु खुद am myself हेलो हैलो नमस्ते नमस्कार प्रणाम सलाम hello hi hey namaste test testing टेस्ट टेस्टिंग हसबैंड हस्बैंड वाइफ फादर मदर ब्रदर सिस्टर डॉटर unknown
     बीवी उसको उनको हमको हमें मुझे सो थे मैंने हमने उसने उन्होंने उसने ज़रा जरा रुकिए रुको थोड़ा देर पानी चाय मने अपन कुछ सिर्फ़ केवल बाक़ी लेकिन मगर हिस्सा हिस्से मिलेगा ज़रूरत लिखना लिखने मत हटा हटाओ छोड़ छोड़िए छोड़ो जोड़ बोलिए बोलो बोला बताइए बताओ कहा दोबारा अरे कैसे कब कितना कितनी कितने किसको किसका`));
   // These belong to the name when the next word says so: माता प्रसाद, छोटे लाल.
-  const JOINS = { माता: /^(प्रसाद|दीन|बदल|शरण|दयाल|भीख)/, छोटे: /^लाल/, बडे: /^लाल/ };
+  const JOINS = { माता: /^(प्रसाद|दीन|बदल|शरण|दयाल|भीख)/, छोटे: /^(लाल|lal)/, बडे: /^(लाल|lal)/ };
 
   const SURNAME = /^(devi|kumari|kumar|singh|sinh|sinha|prasad|yadav|lal|ram|khatun|begum|bibi|bai|sah|shah|sao|mahto|mahato|jha|mishra|sharma|verma|gupta|thakur|das|paswan|manjhi|rai|roy|tiwari|pandey|pandit|dubey|chaudhary|choudhary|ansari|khan|ali)$/;
+  // Which words can be part of a name.
+  function nameWords(raw, key) {
+    const ok = (i) => !/^(वाली|वाला|वाले)$/.test(key[i + 1] || '') && ((JOINS[key[i]] && JOINS[key[i]].test(key[i + 1] || '')) || (i > 0 && /^das$/i.test(raw[i]) && ok(i - 1)) || (!STOP.has(key[i]) && small(key[i]) == null && !SAU.has(key[i]) && !HAZAR.has(key[i])));
+    const at = raw.map((_, i) => i).filter(ok);
+    return at.some((i) => /^[A-Z]/.test(raw[i])) ? at.filter((i) => !/^[a-z]/.test(raw[i]) || SURNAME.test(raw[i])) : at; // in English, names have capitals: "my sister Rekha only"
+  }
   function name(text) {
-    const raw = String(text || '').normalize('NFC').replace(PUNCT, ' ').split(/\s+/).filter(Boolean), key = split(text);
-    const ok = (i) => !/^(वाली|वाला|वाले)$/.test(key[i + 1] || '') && ((JOINS[key[i]] && JOINS[key[i]].test(key[i + 1] || '')) || (!STOP.has(key[i]) && small(key[i]) == null && !SAU.has(key[i]) && !HAZAR.has(key[i])));
-    let at = raw.map((_, i) => i).filter(ok);
-    if (at.some((i) => /^[A-Z]/.test(raw[i]))) at = at.filter((i) => !/^[a-z]/.test(raw[i]) || SURNAME.test(raw[i])); // in English, names have capitals: "my sister Rekha only"
+    const raw = String(text || '').normalize('NFC').replace(PUNCT, ' ').split(/\s+/).filter(Boolean), key = split(text), at = nameWords(raw, key);
     // Words that stand together are one name. If several do, the one beside "नाम" or "name" is meant, else the first.
     const runs = [];
     for (const i of at) { const r = runs[runs.length - 1]; if (r && r[r.length - 1] === i - 1) r.push(i); else runs.push([i]); }
@@ -283,5 +294,5 @@
   const num = (n, l) => (l === 'en' ? EN : HI)[n] || String(n);
   const nth = (n, l) => (l === 'en' ? ENTH[n] || n + 'th' : HITH[n] || n + 'वें');
 
-  VV.words = { ALIVE, YES, STOP, norm, split, line, numbers, year, yesNo, living, allRight, another, sex, name, age, person, people, plain, count, heard, same, hideIds, latin, num, nth, DEAD, NO };
+  VV.words = { distance, ALIVE, YES, STOP, norm, split, line, numbers, year, yesNo, living, allRight, another, sex, sexOfName, nameWords, small, name, age, person, people, plain, count, heard, same, hideIds, latin, num, nth, DEAD, NO };
 })(typeof globalThis !== 'undefined' ? globalThis : this);

@@ -43,7 +43,8 @@
       ? `<li><label><input type="checkbox" data-have="${esc(p.key)}" id="have-${esc(p.key.replace(/\W/g, '-'))}"${p.have ? ' checked' : ''}> <span>${esc(p[lang])}</span></label>${source(p.src, lang, o.links)}</li>`
       : `<li class="box${p.have ? ' got' : ''}">${esc(p[lang])}${source(p.src, lang, o.links)}</li>`)).join('');
     const away = s.others.length ? `<section><h3>${esc(t('away'))}</h3>${items(s.others, lang, '')}</section>` : '';
-    return `${stops}
+    const next = s.stops.some((x) => x.key === 'ownerAlive') ? '' : `<p class="next">${esc(t('doneSub'))}</p>`; // what to do with this paper
+    return `${next}${stops}
 <div class="cols">
  <div>
   <section><h3>${esc(t('tree'))}</h3><table><thead><tr><th>${esc(t('row'))}</th><th>${esc(t('who'))}</th><th>${esc(t('rel'))}</th><th>${esc(t('status'))}</th></tr></thead><tbody>${table}</tbody></table></section>
@@ -67,7 +68,7 @@
     const t = T(lang);
     if (n.gapOf) return { b: '?', s: n.more ? t('gapMore', { n: n.more }) : t('gap', { nth: VV.words.nth(n.nth, lang) }), cls: 'gap' };
     const p = VV.get(c, n.id), two = VV.spouses(c, (VV.blood(c, p) || {}).id).length > 1 ? p.parents.map((id) => VV.get(c, id)).find((x) => x && !VV.blood(c, x) && x.id !== c.owner) : null;
-    const extra = p.id === c.speaker ? t('telling') : p.status === 'dead' ? (p.died ? t('onChip', { y: p.died }) : t('noYear')) : p.age != null ? t('years', { n: p.age }) : two ? t('mother', { m: VV.label(c, two, lang) }) : '';
+    const extra = p.id === c.speaker ? t('telling') : p.status === 'dead' ? (t('late') && !(p.name || p.latin) ? (p.died ? t('died', { y: p.died }) : t('gone')) : p.died ? t('onChip', { y: p.died }) : t('noYear')) : p.age != null ? t('years', { n: p.age }) : two ? t('mother', { m: VV.label(c, two, lang) }) : '';
     const named = p.name || p.latin;
     return { b: (p.status === 'dead' && named && t('late') ? t('late') + ' ' : '') + (named ? VV.label(c, p, lang) : t('unknown')), s: (p.id === c.owner ? t('ownerChip') : VV.relation(c, p, lang)) + (extra ? ', ' + extra : ''), cls: (p.id === c.owner ? 'own ' : '') + (p.status === 'dead' ? 'dead ' : '') + (named ? '' : 'noname') };
   }
@@ -77,7 +78,7 @@
   }
   const CSS = `*{box-sizing:border-box}body{margin:0 auto;max-width:980px;padding:28px 24px;font:15px/1.5 Mukta,"Nirmala UI","Noto Sans Devanagari",system-ui,sans-serif;color:#16241c;background:#fff}
 h1{font-size:28px;line-height:1.15;margin:0}h2{font-size:21px;margin:28px 0 8px}h3{font-size:17px;margin:20px 0 6px}ul{margin:0;padding-left:20px}li{margin:3px 0}.draft{font-weight:600;color:#b83e22;margin:4px 0 0}
-.stops{border:2px solid #b83e22;border-radius:8px;padding:2px 16px 12px;margin-top:18px}.stops h3{color:#b83e22;margin-top:12px}.cols{display:grid;grid-template-columns:1.15fr 1fr;gap:0 32px}
+.next{margin:12px 0 0;max-width:46em}.stops{border:2px solid #b83e22;border-radius:8px;padding:2px 16px 12px;margin-top:18px}.stops h3{color:#b83e22;margin-top:12px}.cols{display:grid;grid-template-columns:1.15fr 1fr;gap:0 32px}
 table{border-collapse:collapse;width:100%}th,td{text-align:left;padding:5px 8px 5px 0;border-bottom:1px solid #cfdcd3;vertical-align:top}.nm{padding-left:calc(var(--d)*14px)!important;font-weight:600}
 dl{margin:0}dl div{display:flex;gap:12px;border-bottom:1px solid #cfdcd3;padding:5px 0}dt{width:8.5em;flex:none;color:#4c5f54}dd{margin:0;font-weight:600}.blank{font-weight:400;color:#4c5f54}.hint,.none{color:#4c5f54;margin:6px 0}
 .src{font-size:13px;color:#4c5f54}a{color:#1e4d36}.papers{list-style:none;padding:0}.box::before{content:"";display:inline-block;width:12px;height:12px;border:1.5px solid #16241c;margin-right:9px}.box.got::before{background:#1e4d36}.names span{display:inline-block;border:1px solid #9db5a6;border-radius:6px;padding:2px 9px;margin:0 6px 6px 0}
@@ -98,9 +99,10 @@ ${fileBody(c, lang, { links: true })}
   }
   function fileText(c, lang) {
     const t = T(lang), s = VV.issues(c), out = ['VanshVaani', t('draft'), ''], block = (h, xs) => out.push(h, ...(xs.length ? xs.map((x) => '- ' + x) : ['- ' + t('nothing')]), '');
+    if (!s.stops.some((x) => x.key === 'ownerAlive')) out.push(t('doneSub'), '');
     if (s.stops.length) block(t('person'), s.stops.map((x) => x[lang]));
     block(t('form'), [...formLines(c, lang).map(([k, v]) => `${k}: ${v || t('toFill')}`), ...VV.pack.blanks.map((b) => `${b[lang]}: ${t('toFill')}`)]);
-    out.push(t('tree'), ...VV.rows(c).map((r) => `${r.n}. ${'  '.repeat(r.depth)}${r.name[lang]}, ${relation(c, r, lang)}, ${status(r, t)}`), '');
+    out.push(t('tree'), ...VV.rows(c).map((r) => `${r.n}. ${'  '.repeat(r.depth)}${VV.get(c, r.id).name || VV.get(c, r.id).latin ? r.name[lang] : `(${t('nameNeeded')})`}, ${relation(c, r, lang)}, ${status(r, t)}`), '');
     block(t('papers'), s.papers.filter((p) => !p.have).map((x) => x[lang]));
     block(t('open'), s.open.map((x) => x[lang])); block(t('notAsked'), s.notAsked.map((x) => x[lang])); block(t('confirm'), s.confirm.map((x) => x[lang]));
     if (s.others.length) block(t('away'), s.others.map((x) => x[lang]));
