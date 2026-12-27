@@ -205,7 +205,7 @@ ${String(text).replace(/"""/g, '"')}
     for (const x of arr(r.has_papers)) { const p = of(String(x.of || '')); if (x.kind === 'land') c.have.land = true; else if (x.kind === 'death' && p) c.have['death:' + p.id] = true; }
     // A quarrel, a second marriage or a will changes what happens next, so a yes counts from the story.
     // A no is always asked aloud, except "there was no will" said in so many words.
-    const flag = (k, x, v) => { if (x && typeof x === 'object' && x.v !== false && !(x.v == null && W.NO.test(W.line(x.said))) && !c.flags[k]) c.flags[k] = { v, said: str(x.said, 160) || '' }; };
+    const flag = (k, x, v) => { if (x && typeof x === 'object' && (x.v === true || x.v == null) && quoted(str(x.said, 160) || '', text) && !(x.v == null ? W.NO : / (झगडा|विवाद|मुकदमा|केस|लडाई|वसीयत|विल|शादी|गोद|quarrel|dispute|case|will) (\S+ ){0,2}(नहीं|नही|ना|नइखे|नै|नहि) | (no|not|never|without) (\S+ ){0,2}(quarrel|dispute|case|fight|will) /).test(W.line(x.said)) && !c.flags[k]) c.flags[k] = { v, said: str(x.said, 160) || '' }; };
     flag('dispute', r.dispute, true); flag('marriages', r.second_marriage_or_adoption, true); flag('will', r.will, true);
     if (r.will && r.will.v === false && !c.flags.will && /वसीयत|will|ವಿಲ್|ಉಯಿಲು/.test(W.norm(text)) && quoted(r.will.said || '', text)) c.flags.will = { v: false, said: str(r.will.said, 160) };
     return { c, notes };

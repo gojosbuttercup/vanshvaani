@@ -66,7 +66,7 @@
   // The tree as fixed boxes and lines, for the saved file.
   function chipText(c, n, lang) {
     const t = T(lang);
-    if (n.gapOf) return { b: '?', s: n.more ? t('gapMore', { n: n.more }) : t('gap', { nth: VV.words.nth(n.nth, lang, c.claims[n.gapOf].daughters === c.claims[n.gapOf].n) }), cls: 'gap' };
+    if (n.gapOf) return { b: '?', s: n.more ? t('gapMore', { n: n.more }) : t('gap', { nth: VV.words.nth(n.nth, lang, VV.allGirls(c.claims[n.gapOf])) }), cls: 'gap' };
     const p = VV.get(c, n.id), two = VV.spouses(c, (VV.blood(c, p) || {}).id).length > 1 ? p.parents.map((id) => VV.get(c, id)).find((x) => x && !VV.blood(c, x) && x.id !== c.owner) : null;
     const extra = p.id === c.speaker ? t(p.sex === 'f' ? 'tellingF' : 'telling') : p.status === 'dead' ? (t('late') && !(p.name || p.latin) ? (p.died ? t('died', { y: p.died }) : t('gone')) : p.died ? t('onChip', { y: p.died }) : t('noYear')) : p.age != null ? t('years', { n: p.age }) : two ? t(two.sex === 'm' ? 'fatherIs' : 'mother', { m: VV.label(c, two, lang) }) : '';
     const named = p.name || p.latin;

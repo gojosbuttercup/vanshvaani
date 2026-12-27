@@ -42,7 +42,8 @@
     const s = spouses(c, p.id), other = spouseId || (s.length === 1 ? s[0].id : null);
     x.parents = other && other !== x.id ? [p.id, other] : [p.id];
   }
-  const sameWho = (a, b) => { const x = W.split(a.name || ''), y = W.split(b.name || ''); return x.length > 0 && x[0] === y[0] && (x.length === 1 || y.length === 1 || W.same(a.name, b.name)); }; // शांति is शांति देवी, but राम लाल is not राम प्रसाद
+  const plain = (p) => W.latin(p.name || p.latin || '').toLowerCase().split(/\s+/).filter(Boolean);
+  const sameWho = (a, b) => { const x = plain(a), y = plain(b); return x.length > 0 && y.length > 0 && x[0] === y[0] && (x.length === 1 || y.length === 1 || x.join(' ') === y.join(' ')); }; // शांति is शांति देवी, but राम लाल is not राम प्रसाद
   function addSpouse(c, p, d) {
     const s = add(c, Object.assign({ spouses: [p.id] }, d));
     p.spouses.push(s.id);
@@ -86,7 +87,8 @@
   }
   // Which son, daughter or child this is, in the order they were told, so "पहले बेटे" is never said of somebody else. 0 when there is only one, or the age already tells.
   function rank(c, p, b) {
-    const all = kids(c, b.id).filter((k) => !p.sex || !k.sex || k.sex === p.sex);
+    const near = kids(c, b.id), all = near.filter((k) => !p.sex || k.sex === p.sex);
+    if (p.sex && near.some((k) => !k.sex)) return 0; // "third son" cannot be said before it is known who is a son
     return all.length > 1 && p.age == null ? all.findIndex((k) => k.id === p.id) + 1 : 0;
   }
   // A name, or a description when there is no name yet: "दिनेश का बच्चा (12 साल)".
@@ -175,8 +177,8 @@
       if (k > m.n && !A[`over:${h.id}:${k}`]) yield make(c, m.n > 1 ? 'over' : 'over' + m.n, 'yesno', `over:${h.id}:${k}`, h, vars);
     }
     // For someone without a name, the elder's own words are shown as a reminder of who is meant.
-    for (const x of [...sp, ...ks]) if (!x.name && !x.latin && !A['name:' + x.id]) yield make(c, !x.sex && ks.includes(x) ? 'nameSex' : 'nameOf', 'name', 'name:' + x.id, x, null, { quote: x.said || '' });
     for (const x of ks) if (!x.sex && (x.name || x.latin) && !A['sex:' + x.id]) yield make(c, 'sex', 'choice', 'sex:' + x.id, x, null, { options: P().options.sex });
+    for (const x of [...sp, ...ks]) if (!x.name && !x.latin && !x.unnamed && !A['name:' + x.id]) yield make(c, !x.sex && ks.includes(x) ? 'nameSex' : 'nameOf', 'name', 'name:' + x.id, x, null, { quote: x.said || '' });
     if (sp.length > 1) for (const x of ks) if (!x.parents.some((id) => sp.some((s) => s.id === id)) && !A['mother:' + x.id])
       yield make(c, p.sex === 'f' ? 'fatherOf' : 'mother', 'choice', 'mother:' + x.id, x, null, { options: sp.map((s) => ({ v: s.id, hi: label(c, s, 'hi'), en: label(c, s, 'en') })) });
 
@@ -249,7 +251,7 @@
 
   // ---- applying an answer --------------------------------------------------
   const say = (c, by, t, note) => c.log.push({ at: Date.now(), who: by, hi: t.hi, en: t.en, note: note || '' });
-  const facts = (x, said) => ({ name: x.name || null, latin: x.latin || null, sex: x.sex || W.sexOfName(x.name) || W.sexOfName(x.latin), status: x.status || null, died: x.died || null, about: !!x.about, age: x.age == null ? null : x.age, adult: typeof x.adult === 'boolean' ? x.adult : null, said: x.said || said });
+  const facts = (x, said) => ({ name: x.name || null, latin: x.latin || null, sex: x.sex || W.sexOfName(x.name) || W.sexOfName(x.latin), status: x.status || null, died: x.died || null, about: !!x.about, age: x.age == null ? null : x.age, adult: typeof x.adult === 'boolean' ? x.adult : null, said: x.said || said, unnamed: !!x.unnamed });
   function born(c, p, ps, said, couple) { // add children, never twice
     for (const x of ps) {
       if (x.name && kids(c, p.id).some((k) => W.same(k.name, x.name))) continue;
@@ -422,7 +424,7 @@
       const cl = c.claims[p.id], ks = kids(c, p.id), [h, e] = L(p);
       if (cl) {
         const d = ks.filter((k) => k.sex === 'f').length, k = counted(c, p.id).length, were = (n) => (n === 1 ? 'was' : 'were');
-        const there = (n) => (n ? `पेड़ पर ${W.num(n)} ${n === 1 ? 'है' : 'हैं'}` : 'पेड़ पर कोई नहीं है'), are = (n) => (n ? `${W.num(n, 'en')} ${n === 1 ? 'is' : 'are'}` : 'none is') + ' on the tree';
+        const there = (n) => (n ? `वंशावली में ${W.num(n)} ${n === 1 ? 'है' : 'हैं'}` : 'वंशावली में कोई नहीं है'), are = (n) => (n ? `${W.num(n, 'en')} ${n === 1 ? 'is' : 'are'}` : 'none is') + ' on the tree';
         if (k !== cl.n) { O(cl.n ? `${h}: ${W.num(cl.n)} ${what(cl, 'hi', cl.n)} ${cl.n === 1 ? 'बताया गया' : 'बताए गए'}, पर ${there(k)}` : `${h}: कहा गया कि कोई बच्चा नहीं हुआ, पर ${there(k)}`, `${e}: ${W.num(cl.n, 'en')} ${what(cl, 'en', cl.n)} ${were(cl.n)} mentioned, ${are(k)}`); if (A[`child:${p.id}:${k}`] || A[`over:${p.id}:${k}`]) unsettled = true; }
         else if (cl.was && cl.was !== cl.n) O(`${h}: पहले ${W.num(cl.was)} ${what(cl, 'hi', cl.was)} ${cl.was === 1 ? 'कहा गया' : 'कहे गए'}, फिर ${cl.n ? W.num(cl.n) : 'कोई नहीं'}`, `${e}: first ${W.num(cl.was, 'en')} ${what(cl, 'en', cl.was)} ${were(cl.was)} mentioned, then ${cl.n ? W.num(cl.n, 'en') : 'none'}`);
         if (cl.daughters != null && d < cl.daughters) O(`${h}: ${W.num(cl.daughters)} ${cl.daughters === 1 ? 'बेटी बताई गई' : 'बेटियाँ बताई गईं'}, पर ${there(d)}`, `${e}: ${W.num(cl.daughters, 'en')} ${cl.daughters === 1 ? 'daughter was' : 'daughters were'} mentioned, ${are(d)}`, 'sisters');
@@ -468,5 +470,6 @@
     return { n: i + 1, id: p.id, depth, spouse, name: two((l) => label(c, p, l)), rel: two((l) => relation(c, p, l)), of: via ? two((l) => who(c, via, l)) : null, status: p.status, died: p.died, about: p.about, age: p.age, said: p.said };
   });
 
-  Object.assign(VV, { both, copy, newCase, live, get, kids, counted, spouses, minor, add, sameWho, addChild, addSpouse, blood, partner, inTree, others, ownersFather, relation, label, who, list, order, summary, questions, next, pending, left, answer, skip, aside, keep, edit, remove, attach, reply, ack, written, issues, rows });
+  const allGirls = (m) => m.daughters === m.n || siblings(m.said) === 'बहनें';
+  Object.assign(VV, { allGirls, both, copy, newCase, live, get, kids, counted, spouses, minor, add, sameWho, addChild, addSpouse, blood, partner, inTree, others, ownersFather, relation, label, who, list, order, summary, questions, next, pending, left, answer, skip, aside, keep, edit, remove, attach, reply, ack, written, issues, rows });
 })(typeof globalThis !== 'undefined' ? globalThis : this);

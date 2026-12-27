@@ -101,6 +101,10 @@
     // Said back when the app is not sure it understood.
     echo: {
       names: { hi: 'क्या नाम यह है: {list}?', en: 'Is this the name: {list}?' },
+      fatherIs: { hi: '{of} के पिता का नाम {list}। क्या यह ठीक है?', en: "{of}'s father is {list}. Is that right?" },
+      wifeIs: { hi: '{of} की पत्नी का नाम {list}। क्या यह ठीक है?', en: "{of}'s wife is {list}. Is that right?" },
+      husbandIs: { hi: '{of} के पति का नाम {list}। क्या यह ठीक है?', en: "{of}'s husband is {list}. Is that right?" },
+      daughterIs: { hi: 'बेटी का नाम {list}। क्या यह ठीक है?', en: 'A daughter called {list}. Is that right?' },
       names2: { hi: 'क्या ये नाम सही हैं: {list}?', en: 'Are these the names: {list}?' },
       oneName: { hi: 'क्या यह एक ही बच्चे का नाम है: {name}? अलग-अलग हों तो ‘नहीं’ कहिए।', en: "Is this one child's name: {name}? If they are different children, say no." },
       nameless: { hi: 'यानी एक और बच्चा था, जिसका देहांत हो चुका है। क्या मैंने ठीक समझा?', en: 'So there was one more child, who has died. Did I get that right?' },
