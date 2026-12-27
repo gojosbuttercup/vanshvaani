@@ -26,11 +26,11 @@
     स्वर्गीय swargiya swargiy|निधन nidhan|इंतकाल intekal inteqal intaqal intkal intakal inteqaal intekaal|मौत maut|मृत्यु mrityu|जीवित jivit jeevit|जिंदा zinda jinda|ठीक theek thik thk teek|सही sahi|गलत galat ghalat|गलती galti|सब sab|सभी sabhi|दोनों dono donon|बाकी baki baaki|
     साल saal|पहले pehle pahle phle|पिछले pichle pichhle|सन san sann|हजार hazar hazaar hajar hajaar|पता pata pta|मालूम maloom malum|याद yaad yad|हिस्सा hissa hisa|हिस्से hisse|कितना kitna|कितनी kitni|कितने kitne|
     मिलेगा milega|मिलेगी milegi|मिलेंगे milenge|किसको kisko|किसका kiska|किसे kise|जमीन zameen jameen zamin jamin|बंटवारा batwara bantwara|वसीयत wasiyat vasiyat wasiat vasiat|झगडा jhagda jhagra|मुकदमा mukadma mukdama mukadama|
-    लिखना likhna|लिखने likhne|लिखो likho|लिखिए likhiye likhie|लिख likh|मत mat|जरूरत zaroorat jarurat zarurat jaroorat zarurt|हटा hata|हटाओ hatao|छोड chhod|छोडिए chhodiye chodiye|छोडो chhodo chodo|जोड jod|जोडो jodo|जोडिए jodiye|डालो daalo dalo|डालिए daaliye daliye|डाल daal|रखो rakho|रखिए rakhiye|
+    लिखना likhna|लिखने likhne|लिखो likho|लिखिए likhiye likhie|लिख likh|मत mat|जरूरत zaroorat jarurat zarurat jaroorat zarurt|हटा hata|हटाओ hatao|छोड chhod|छोडिए chhodiye chodiye|छोडो chhodo chodo|जोड jod|जोडो jodo|जोडिए jodiye|डालो daalo dalo|डालिए daaliye daliye|डाल daal|रखो rakho|रखा rakha|रखिए rakhiye|
     दूसरी dusri doosri|दूसरा dusra doosra|पहली pehli pahli|तीसरी tisri teesri|फिर phir fir|बाद baad|लेकिन lekin|मगर magar|सिर्फ sirf|केवल kewal keval|अभी abhi|अब ab|क्या kya|कौन kaun kon|कैसे kaise|कब kab|
     कागज kagaz kagaj kaagaz|बचपन bachpan|अच्छा accha acha achha|अरे are arre arey|तो toh|मतलब matlab|लिखा likha|लिखे likhe|लिखी likhi|बनाए banaye|बनाई banayi banai|बनवाई banwayi banwai|बोलिए boliye|बोलो bolo|बोला bola|बताइए bataiye|बताओ batao|बता bata|कहा kaha|दोबारा dobara dubara|से se|
     एक ek|चार chaar|पांच paanch panch|छह chhe che chhah|सात saat|आठ aath|नौ nau|दस das|ग्यारह gyarah|बारह barah|तेरह terah|चौदह chaudah|पंद्रह pandrah|सोलह solah|सत्रह satrah|अठारह atharah|उन्नीस unnis|बीस bees|तीस tees|चालीस chalis|पचास pachas|
-    गोद godh|पुरुष purush|महिला mahila|औरत aurat|मर्द mard|आदमी aadmi admi|बिल्कुल bilkul|बहुत bahut bohot|बहू bahu|यही yahi yehi|इतने itne|इतना itna|वही wahi|अपना apna|अपनी apni|अपने apne|घर ghar|लोग log|वाली wali|वाला wala|वाले wale|किस kis|कहां kahan|मिनट minat|रुकिए rukiye ruko|बेऔलाद beaulad`.split('|')) { const [hi, ...en] = row.trim().split(/\s+/); for (const e of en) ROMAN.set(e, hi); }
+    गोद godh|पुरुष purush|महिला mahila|औरत aurat|मर्द mard|आदमी aadmi admi|बिल्कुल bilkul|बहुत bahut bohot|बहू bahu|यही yahi yehi|इतने itne|इतना itna|वही wahi|अपना apna|अपनी apni|अपने apne|घर ghar|लोग log|वाली wali|वाला wala|वाले wale|किस kis|कहां kahan|यहां yahan yaha|रहता rehta rahta|रहती rehti rahti|रहते rehte rahte|मिनट minat|रुकिए rukiye ruko|बेऔलाद beaulad`.split('|')) { const [hi, ...en] = row.trim().split(/\s+/); for (const e of en) ROMAN.set(e, hi); }
   // English words too, so these count as Hindi only beside other Hindi ones: "do bete" is two sons, "I do" is not.
   const EITHER = new Map(Object.entries({ ha: 'हां', do: 'दो', teen: 'तीन', char: 'चार', me: 'में', mein: 'में', main: 'मैं', mai: 'मैं', to: 'तो', hi: 'ही', mere: 'मेरे', par: 'पर', pe: 'पर', bas: 'बस', base: 'बसे', god: 'गोद', na: 'ना', so: 'सो', the: 'थे', ma: 'मां', sal: 'साल', case: 'केस', sau: 'सौ' }));
   function split(s) {
@@ -107,7 +107,7 @@
     let k = nums.findIndex((x) => x.n > 0 && x.n < 120 && YEARS.test(x.next));
     if (k >= 0 && / (साल|बरस|बरिस|बरख|वर्ष|years?|yrs?) (से |ही |तो |त |करीब |पूरे )*(पहले|पहिले|पहिने|पूर्व|हो गए|हो गये|हो गया|हो गइल|हो गेल|भेल|भइल|हुए|हुआ|बीत गए|बीत गया|ago|back) /.test(s)) {
       if (nums[k].n === 1 && k && nums[k - 1].end === nums[k].at - 1) k--; // "दस एक साल पहले" is about ten
-      return Object.assign({ year: now - nums[k].n, about: true }, / (?!आज |अब |अभी )\S+ से (\S+ ){1,2}(साल|बरस|बरिस|वर्ष|बरख) (पहले|पहिले|पहिने|पूर्व) /.test(s) ? { than: true } : {}); // "बाबूजी से दो साल पहले" may not count from today
+      return Object.assign({ year: now - nums[k].n, about: true }, / ((?!आज |अब |अभी )\S+ से|उनसे|उससे|इनसे|इससे|हमसे|मुझसे) (\S+ ){1,2}(साल|बरस|बरिस|वर्ष|बरख) (पहले|पहिले|पहिने|पूर्व) /.test(s) ? { than: true } : {}); // "बाबूजी से दो साल पहले" may not count from today
     }
     const two = nums.find((x) => x.n > 0 && x.n < 100 && (/^(सन|सन्|in)$/.test(x.prev) || /^(में|मे)$/.test(x.next))); // "सन् सत्तासी में"
     return two ? { year: two.n > now % 100 ? 1900 + two.n : 2000 + two.n, about: rough } : null;
@@ -115,7 +115,7 @@
 
   // ---- yes, no, living, dead -----------------------------------------------
   // Whole words only. "मोहन रह रहा है" holds "न रह", मृत्युंजय is a name, and गुजरात is where many sons work: none of them has died.
-  const DEAD = / (नहीं|नही|न) (रह|रहे|रही|रहा|रहीं) | इस दुनिया में (नहीं|नही)| अब (नइखी|नइखे|नइखन|नै छथि|नहि छथि|ना बाडी|ना बाडे)| गुजर(?!ात)| देहांत| देहान्त| निधन| स्वर्गवास| स्वर्गीय| चल बस| मृत्यु(?!ं)| मर (ग|चु)| मरि ग| मरल| मरला| मुअल| मुइल| इंतकाल| इन्तकाल| इंतेकाल| इन्तेकाल| फौत| एक्सपायर| expire | चल गइल| मौत| खत्म हो| खतम हो| शांत हो| died | dead | expired | passed (?!.{0,16}(matric|class|exam|school|college|inter|degree|test|board|standard|th |b\.?a |m\.?a |bsc|bcom))| late | no more | deceased | left us | left this world | not alive | not living | no longer living | no longer alive | not with us /;
+  const DEAD = / (नहीं|नही|न) (रह(?! रह)|रहे|रही|रहा|रहीं) | इस दुनिया में (नहीं|नही)| अब (नइखी|नइखे|नइखन|नै छथि|नहि छथि|ना बाडी|ना बाडे)| गुजर(?!ात)| देहांत| देहान्त| निधन| स्वर्गवास| स्वर्गीय| चल बस| मृत्यु(?!ं)| मर (ग|चु)| मरि ग| मरल| मरला| मुअल| मुइल| इंतकाल| इन्तकाल| इंतेकाल| इन्तेकाल| फौत| एक्सपायर| expire | मौत| खत्म हो| खतम हो| शांत हो| died | dead | expired | passed (?!.{0,16}(matric|class|exam|school|college|inter|degree|test|board|standard|th |b\.?a |m\.?a |bsc|bcom))| late | no more | deceased | left us | left this world | not alive | not living | no longer living | no longer alive | not with us /;
   const DEAD_ALL = new RegExp(DEAD.source, 'g');
   const ALIVE = /जीवित|जिंदा|जिन्दा|जीयत|जियत|जिबैत| alive | living /;
   const NO = / (नहीं|नही|नाहीं|नाहि|नहि|नै|नइखे|नइखन|no|nope|nahi|nahin|nai|not|never|none|nobody|didn t|doesn t|don t|isn t|wasn t|aren t|weren t|hasn t|haven t|didnt|doesnt|isnt|wasnt) |^ (ना|न|मत) | (न|ना) (था|थी|थे|है|हैं|हुआ|हुई|हुए) /;
@@ -167,7 +167,7 @@
     मेरी मेरा मेरे हमारी हमारा हमारे हम मैं अपना अपनी अपने का की के ने को से में मे पर भी ही फिर बाद साथ वाला वाली वाले
     शादी शादीशुदा विवाह हो गई गयी गया गए गये हुई हुआ हुए चुकी चुके चुका नहीं नही ना न रहे रही रहा रहीं गुजर गुज़र देहांत देहान्त निधन स्वर्गवास स्वर्गीय स्व मर मृत्यु जीवित ज़िंदा अब अभी कोई
     पहला पहली पहले दूसरी दूसरा दूसरे तीसरी तीसरा तीसरे चौथी चौथा चौथे पांचवी पांचवीं पांचवां पांचवें छठी छठा छठे सातवां सातवीं अगला अगली आखिरी साल बरस सन सन् बता बताया भूल भूले भैया लिखिए लिखो लिख लीजिए दीजिए
-    ज़मीन काग़ज़ खाता खतियान श्री श्रीमती कहते बोलते बुलाते पुकारते क्या कौन जो कि सब सभी सारे दोनों तीनों चारों लोग परिवार बचपन जवानी बीमारी बीमार एक्सीडेंट दुर्घटना काम नौकरी खेती घर गांव शहर बाहर
+    कुंवारा कुंवारे कुंवारी अविवाहित तलाक तलाकशुदा विधवा विधुर भाग भागी bachelor divorced widow widower spinster ज़मीन काग़ज़ खाता खतियान श्री श्रीमती कहते बोलते बुलाते पुकारते क्या कौन जो कि सब सभी सारे दोनों तीनों चारों लोग परिवार बचपन जवानी बीमारी बीमार एक्सीडेंट दुर्घटना काम नौकरी खेती घर गांव शहर बाहर
     दिया दी दे लिया ली कर करता करती करते रह रहता रहती रहते होता होती होते बहुत थोड़ा कम ज़्यादा पता मालूम याद ऐसा ऐसे वैसे मने माने यानी इधर उधर यहां वहां
     हमार हमरा हमरे ओकर ओकरा उनकर नांव बा बाड़े बाड़ी बानी रहल रहले रहली गइल गइले गइली भइल हवे हवें अछि छथि छथिन छनि छलाह गेल गेलाह गेली भेल नइखे नइखन नाहीं नहि नै हं छोट बड़ मेहरारू मरद कनियां बहिन भाय भइया बेटवा बिटिया लइका लइकी
     father mother grandfather grandmother uncle aunt dad papa mum mummy mom oh yes yeah no the a an is was were are his her their its it's name named names called call my our one and then also

@@ -37,7 +37,7 @@ Return only one JSON object in this shape:
 "left_off_tree":[{"id":"p6","said":"मेरा नाम वंशावली में नहीं है"}],
 "not_placed":[{"name":"मामा","latin":"Mama","why_hi":"माँ के भाई हैं, इस पेड़ पर नहीं आते।","why_en":"The mother's brother is not on this tree.","said":"मामा ने बताया"}],
 "has_papers":[{"kind":"death","of":"p1"}],
-"dispute":{"said":"..."},"second_marriage_or_adoption":{"said":"..."},"will":{"v":false,"said":"कोई वसीयत नहीं"},
+"dispute":{"v":true,"said":"..."},"second_marriage_or_adoption":{"v":true,"said":"..."},"will":{"v":false,"said":"कोई वसीयत नहीं"},
 "asks_share":false}
 Leave out any part that does not apply.
 
@@ -55,7 +55,7 @@ The rest
 - has_papers: papers the speaker says they have. kind is "death" for a death certificate, "land" for a land record.
 - dispute: a quarrel, a court case, or a relative claiming the land or putting it in their own name.
 - second_marriage_or_adoption: someone on the tree married more than once, or a child was adopted.
-- will: "v" is true if there was one, false only if the speaker says there was none.
+- dispute, second_marriage_or_adoption, will: "v" is true if there was one, false only if the speaker says there was none.
 - asks_share: true if they ask how much anyone will get. Do not answer it.
 
 ${KIN}
@@ -174,7 +174,7 @@ ${String(text).replace(/"""/g, '"')}
         if (s.sex && !p.sex) p.sex = s.sex === 'm' ? 'f' : 'm';
       }
     }
-    for (const [id, n] of had) if (n < 2 && VV.spouses(c, id).length > 1) for (const k of VV.kids(c, id)) k.parents = [id]; // as in addSpouse: the first wife was only assumed to be the mother
+    for (const [id, n] of had) if (n < 2 && VV.spouses(c, id).length > 1 && (id === c.owner || VV.blood(c, VV.get(c, id)))) for (const k of VV.kids(c, id)) k.parents = [id]; // as in addSpouse: the first wife was only assumed to be the mother
     for (const x of list) {
       const p = of(String(x.id || ''));
       if (!p) continue;
@@ -205,7 +205,7 @@ ${String(text).replace(/"""/g, '"')}
     for (const x of arr(r.has_papers)) { const p = of(String(x.of || '')); if (x.kind === 'land') c.have.land = true; else if (x.kind === 'death' && p) c.have['death:' + p.id] = true; }
     // A quarrel, a second marriage or a will changes what happens next, so a yes counts from the story.
     // A no is always asked aloud, except "there was no will" said in so many words.
-    const flag = (k, x, v) => { if (x && typeof x === 'object' && x.v !== false && !c.flags[k]) c.flags[k] = { v, said: str(x.said, 160) || '' }; };
+    const flag = (k, x, v) => { if (x && typeof x === 'object' && x.v !== false && !(x.v == null && W.NO.test(W.line(x.said))) && !c.flags[k]) c.flags[k] = { v, said: str(x.said, 160) || '' }; };
     flag('dispute', r.dispute, true); flag('marriages', r.second_marriage_or_adoption, true); flag('will', r.will, true);
     if (r.will && r.will.v === false && !c.flags.will && /वसीयत|will|ವಿಲ್|ಉಯಿಲು/.test(W.norm(text)) && quoted(r.will.said || '', text)) c.flags.will = { v: false, said: str(r.will.said, 160) };
     return { c, notes };

@@ -69,6 +69,7 @@
     // A longer sentence may hold an answer as well as the share question, so the AI reads that one.
     if (r && r.shares && !(ai && W.split(text).length > 7)) { const x = VV.reply(S.c, 'shares'); S.past.push(S.c); S.c = VV.aside(S.c, text, x, true); S.notes = [x]; S.draft = S.said = ''; keep(); return next(); }
     if (r && r.again) { S.draft = S.said = ''; S.voice = true; return next(); }
+    if (r && r.more) { S.notes = [VV.both(VV.pack.say.nameIt)]; S.draft = S.said = ''; return next(); }
     if (r && r.known) { S.notes = [VV.both(VV.pack.say.known, { name: r.known })]; S.draft = S.said = ''; return next(); }
     if (r && r.skip && r.sure !== false) return acts.skip(r.unnamed);
     if (r && r.leave && !r.val && (r.sure !== false || !ai)) {

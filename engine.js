@@ -291,7 +291,7 @@
         if (val.yes) { done = false; if (val.people && val.people.length) girls(c, p, val.people, S, q.couple); else c.want = { key: q.key }; }
         break;
       case 'daughterName': if (val.none) A[c.want.key] = { r: 'answered', v: true, text: q.text }; else girls(c, p, val.people || [val], S, q.couple); c.want = null; break;
-      case 'otherWife': case 'wife': case 'husband': case 'spouse': if (!val.none) for (const x of val.people || [val]) if (!spouses(c, p.id).some((s) => sameWho(s, x))) addSpouse(c, p, Object.assign(facts(x, S), { sex: q.ask === 'wife' ? 'f' : q.ask === 'husband' ? 'm' : p.sex === 'm' ? 'f' : p.sex === 'f' ? 'm' : x.sex || null })); for (const s of spouses(c, p.id)) if (c.added.includes(s.id) && !s.name) A['name:' + s.id] = { r: 'skipped', text: q.text }; break;
+      case 'otherWife': case 'wife': case 'husband': case 'spouse': if (!val.none) for (const x of val.people || [val]) if (!spouses(c, p.id).some((s) => sameWho(s, x))) addSpouse(c, p, Object.assign(facts(x, S), { sex: q.ask === 'wife' ? 'f' : q.ask === 'husband' ? 'm' : p.sex === 'm' ? 'f' : p.sex === 'f' ? 'm' : x.sex || null })); if (/ (याद|इयाद|मोन|पता|मालूम|ध्यान|खियाल|भूल|भुला|know|remember|recall|forgot|forgotten) /.test(W.line(S))) for (const s of spouses(c, p.id)) if (c.added.includes(s.id) && !s.name) A['name:' + s.id] = { r: 'skipped', text: q.text }; break; // "nobody remembers her name": not asked again
       case 'alive': case 'living': case 'adult': case 'adult1': {
         const no = new Set(val.not || []);
         if (val.no) break; // several people and only "no": the next questions ask about each
@@ -468,5 +468,5 @@
     return { n: i + 1, id: p.id, depth, spouse, name: two((l) => label(c, p, l)), rel: two((l) => relation(c, p, l)), of: via ? two((l) => who(c, via, l)) : null, status: p.status, died: p.died, about: p.about, age: p.age, said: p.said };
   });
 
-  Object.assign(VV, { both, copy, newCase, live, get, kids, counted, spouses, minor, add, addChild, addSpouse, blood, partner, inTree, others, ownersFather, relation, label, who, list, order, summary, questions, next, pending, left, answer, skip, aside, keep, edit, remove, attach, reply, ack, written, issues, rows });
+  Object.assign(VV, { both, copy, newCase, live, get, kids, counted, spouses, minor, add, sameWho, addChild, addSpouse, blood, partner, inTree, others, ownersFather, relation, label, who, list, order, summary, questions, next, pending, left, answer, skip, aside, keep, edit, remove, attach, reply, ack, written, issues, rows });
 })(typeof globalThis !== 'undefined' ? globalThis : this);
