@@ -5,16 +5,18 @@
   'use strict';
   const VV = (g.VV = g.VV || {}), W = VV.words;
   const spelt = (w) => W.norm(w).replace(/[नम]्(?=[क-ह])/g, 'ं'); // राजेन्द्र, राजेंद्र
-  const sound = (w) => W.latin(w).toLowerCase().replace(/[^a-z]/g, '').replace(/ee|ii/g, 'i').replace(/oo|uu/g, 'u').replace(/aa/g, 'a').replace(/w/g, 'v').replace(/ph/g, 'f').replace(/sh/g, 's').replace(/(.)\1+/g, '$1');
+  const sound = (w) => W.latin(w).toLowerCase().replace(/[^a-z]/g, '').replace(/ee|ii/g, 'i').replace(/oo|uu/g, 'u').replace(/aa/g, 'a').replace(/w/g, 'v').replace(/ph/g, 'f').replace(/z/g, 'j').replace(/q/g, 'k').replace(/sh/g, 's').replace(/(.)\1+/g, '$1');
   const list = (s) => { const a = s.split(/\s+/).filter(Boolean), hi = new Set(a.map(spelt)), en = new Set(a.map(sound)); return (w) => (/[\u0900-\u097F]/.test(w) ? hi.has(spelt(w)) : en.has(sound(w))); };
 
   const TITLE = list('मोहम्मद मुहम्मद मो अब्दुल शेख सैयद सय्यद मोहम्मद mohd md'); // goes with the name after it
-  const LAST = list(`मियां miyan देवी कुमारी कुमार सिंह सिंग सिन्हा प्रसाद यादव लाल राम खातून परवीन बेगम बीबी बानो साह शाह साव महतो झा मिश्र मिश्रा शर्मा वर्मा गुप्ता ठाकुर दास पासवान मांझी राय रॉय तिवारी पांडे पांडेय पंडित दुबे द्विवेदी त्रिवेदी चतुर्वेदी चौधरी
+  const LAST = list(`मियां miyan mian mia भारती bharti bharati पाण्डेय दूबे चौबे रावत किस्कू बैठा गोस्वामी सिंघ कुंवर कुँवर नेशा खां साहु साहू पाठक मण्डल बिंद मालाकार लोहार सोनार कहार कुम्हार तेली हजाम राजपूत राठौर केशरी बरनवाल जायसवाल पोद्दार मोदी मोची डोम तुरी भुइयां राजभर नाज आजाद दिवाकर आर्य रवानी धोबी राजवार गोप गिरि गिरी पुरी चंद्रवंशी सूर्यवंशी
+    rai panday pandey dubey choubey chaubey tiwary tewari chowdhury choudhury chaudhuri chaudhari sahani sahny rawat oraon hembrom kisku majhi baitha goswami verma varma kushwah srivastava shrivastava srivastwa singh sinh kunwar kuer kuwar kuar begum hussein ahmed siddiqui qureshi farooqui pd yadava mahato sao sahu upadhyaya upadhyay pathak mondal bind malakar lohar sonar kahar kumhar teli nai hajam rajput rathore kesari barnwal agarwal jaiswal poddar modi chaurasia prajapati rabidas mochi dom turi bhuiyan bhuiya rajbhar mourya sheikh shaikh sk haque hoque rehman perween naaz naz azad diwakar arya rawani dhobi rajwar gope gop giri puri dutta datta sen ghosh
+    देवी कुमारी कुमार सिंह सिंग सिन्हा प्रसाद यादव लाल राम खातून परवीन बेगम बीबी बानो साह शाह साव महतो झा मिश्र मिश्रा शर्मा वर्मा गुप्ता ठाकुर दास पासवान मांझी राय रॉय तिवारी पांडे पांडेय पंडित दुबे द्विवेदी त्रिवेदी चतुर्वेदी चौधरी
     अंसारी खान अली आलम हुसैन अहमद अख्तर रविदास चौरसिया पटेल कुशवाहा श्रीवास्तव प्रजापति विश्वकर्मा मंडल सहनी साहनी चौहान रजक राउत भगत केसरी ओझा उपाध्याय शुक्ला शुक्ल सहाय सिद्दीकी कुरैशी मंसूरी फारूकी हक रहमान रसूल केवट मल्लाह निषाद पाल सैनी जैन अग्रवाल मेहता मलिक मौर्य मौर्या उरांव मुंडा टुडू हेम्ब्रम सोरेन मुर्मू khatun khatoon hussain husain chaudhary choudhary ansari parvin`);
   const FORE = list('राम जय शिव ओम चंद्र राज कृष्ण हरि सत्य सूर्य नूर फूल नंद मेहरून कमरून जैबुन'); // first halves of almost any name: राम प्रकाश, शिव मंगल
   const TWIN = list('प्रकाश किशोर मोहन शंकर नारायण नाथ बहादुर चंद्र चंद चरण दयाल भूषण रंजन बाबू बालक स्वरूप प्रताप मुरारी बिहारी कांत देव राज सागर आनंद रतन निवास विलास नंदन सुंदर लखन पूजन जीत कृष्ण शरण सेवक अवतार जतन गोपाल गोविंद भारती प्रिया रानी कली मती लता जहां आरा निशा निसा नेसा ज्योति'); // second halves, though some are names of their own
   const HALF = list('उमा गौरी कमल नवल बृज ब्रज मदन जगत विश्व अमर केदार बैजनाथ प्रेम गंगा लक्ष्मी श्याम देव राधे सीता शैल हीरा लाल जमुना अयोध्या काशी विद्या शशि चंद्र'); // first halves that are also names by themselves: उमा शंकर, but "सीता गीता" is two
-  const GIVEN = list(`आराध्या करुणा पुष्पा अंजली अंजलि मन्नान हन्नान हसन हुसैन हुस्न खेलावन शेखर बुटन बूटन झपसी धनमंती मरछिया रमापति किशोरी सच्चिदानंद सदानंद नित्यानंद शत्रुघ्न मृत्युंजय अरविंद पारस लव कुश
+  const GIVEN = list(`सगीर कबीर नसीर जुबैर उमैर बक्श बख्श baksh bux हनुमान भीम नकुल अकलू अकल जगरोपन जगरूप शनिचरी अमरजीत दुखमोचन जुमराती कलामुद्दीन इसराफील मुस्तकीम जैतून laxman hanuman bhim nakul bikash draupadi dropadi mariam noorjahan aisha ayesha farzana zubaida nazia zeeshan आराध्या करुणा पुष्पा अंजली अंजलि मन्नान हन्नान हसन हुसैन हुस्न खेलावन शेखर बुटन बूटन झपसी धनमंती मरछिया रमापति किशोरी सच्चिदानंद सदानंद नित्यानंद शत्रुघ्न मृत्युंजय अरविंद पारस लव कुश
     kishore pinky sweety khelawan ramrati shatrughan awadhesh mritunjay mrityunjay arbind butan mangru sona rajdeo jhapsi dhanmanti marachiya sachchidanand luv
     रामलखन रामचंद्र रामप्रवेश रामाशीष रामाधार रामबली रामजी रामजनम रामजन्म रामसेवक रामसागर रामस्वरूप रामविलास रामबिलास रामकिशुन रामकृष्ण रामखेलावन रामदयाल रामदास रामधनी रामध्यान रामपुकार रामपूजन रामप्रीत रामप्रसाद रामबाबू रामबालक रामबचन रामवचन राममूर्ति रामरतन रामरूप रामलगन रामलाल रामवृक्ष रामबृक्ष रामशंकर रामशरण रामसरण रामसुंदर रामसूरत रामानंद रामानुज रामाश्रय रामाज्ञा रामअवतार रामावतार रामनिवास रामकुमार रामचरण रामचरित्र रामऔतार रामसकल रामइकबाल रामबहादुर रामभरोसे रामफल रामगुलाम रामगोविंद
     शिवपूजन शिवनंदन शिवशंकर शिवलाल शिवचरण शिवमंगल शिवदयाल शिवबालक शिवकुमार शिवसागर शिवप्रसाद शिवदत्त शिवरतन शिवमूर्ति शिवजी शिवबचन हरिहर हरिचरण हरिशंकर हरिकिशोर हरिमोहन हरिप्रसाद हरिलाल हरिदास हरखू हरख हरिवंश हरिनंदन
@@ -47,11 +49,11 @@
     if (!w.length || new Set(w.map(sound)).size < w.length) return false; // "राम राम" is a greeting
     if (OLD.test(all)) return true;
     if (w.every((x) => fits(x) || LAST(x) || TITLE(x))) return w.some(fits) || (TITLE(w[0]) && w.length > 1);
-    return w.length > 1 && LAST(w[w.length - 1]) && !w.some((x) => !LAST(x) && W.split(x).some((y) => W.STOP.has(y) || ORDINARY.has(y))); // "झुनकिया देवी" is a name, whatever the first word
+    return w.length > 1 && LAST(w[w.length - 1]) && (w.length === 2 || fits(w[0]) || LAST(w[0]) || TITLE(w[0])) && !w.some((x) => !LAST(x) && W.split(x).some((y) => W.STOP.has(y) || ORDINARY.has(y))); // "झुनकिया देवी" is a name, whatever the first word
   };
   W.known = (nm) => String(nm || '').split(/\s+/).some((w) => whole(w) || LAST(w) || TWIN(w) || HALF(w) || FORE(w) || TITLE(w)); // is any word of this a name we know?
   // Ordinary words of speech. They are never part of a child's name here, but they do make the answer one to be said back.
-  const ORDINARY = new Set(W.norm(`आ अ ई ओ उ ऊ फेर फेरु आउर अउर तब जाके उहो एहो इहे ओही जेकर जेकरा ओकरा ओकर उनका उनसे उससे इनसे इनको इन सबकी सबके सबका सबसे सबको दोनो तीनो चारो दुनु दुनो दुनू एक्के एके दुइये दूइए बेटिए बेटिये बिया चउथा चउथी चौथका जिसका जिसकी जिसके जिनका जिनकी जिनके जिसको जिसे जिनको जिन्हें पांचों पांचो छहों बोलें बचा बची बचे हमसे मुझसे तुमसे अजी सुनती सुनते सुनता जनम जन्म जनमा जनमते पैदा मरा लेते लेती उर्फ urf alias अकेला अकेली इकलौता इकलौती रख रखने रखना बताना बताने बोलना पूछ पूछना पूछकर पूछके हमको हमें मुझको मुझे उसको उनको अरे हां जी सुनो रुको चचेरा चचेरी ममेरा फुफेरा गोद सगा सगी अच्छा ठीक jisko jise jinko jiska jiski jiske jinka jo aa aata aati aaya aayi aaye niche neeche upar tisra tisri teesra chautha chauthi panchwa pehla pehli dusra dusri wala wali wale bachche bacche ek do teen char paanch गो ठो छौ पहिला पहिली पहिले पहिलका पहिलकी मंझिला मंझिली संझला संझली संझिला ज्येष्ठ कनिष्ठ जेठ जेठका बीचवाला सबसे
+  const ORDINARY = new Set(W.norm(`naming lived newborn kept given finished aunts uncles expired before without himself myself जकरा जकर जेकरा तकरा तकर हुनका हुनक जा जानी जाय जाइत रहैत रहथि आ अ ई ओ उ ऊ फेर फेरु आउर अउर तब जाके उहो एहो इहे ओही जेकर जेकरा ओकरा ओकर उनका उनसे उससे इनसे इनको इन सबकी सबके सबका सबसे सबको दोनो तीनो चारो दुनु दुनो दुनू एक्के एके दुइये दूइए बेटिए बेटिये बिया चउथा चउथी चौथका जिसका जिसकी जिसके जिनका जिनकी जिनके जिसको जिसे जिनको जिन्हें पांचों पांचो छहों बोलें बचा बची बचे हमसे मुझसे तुमसे अजी सुनती सुनते सुनता जनम जन्म जनमा जनमते पैदा मरा लेते लेती उर्फ urf alias अकेला अकेली इकलौता इकलौती रख रखने रखना बताना बताने बोलना पूछ पूछना पूछकर पूछके हमको हमें मुझको मुझे उसको उनको अरे हां जी सुनो रुको चचेरा चचेरी ममेरा फुफेरा गोद सगा सगी अच्छा ठीक jisko jise jinko jiska jiski jiske jinka jo aa aata aati aaya aayi aaye niche neeche upar tisra tisri teesra chautha chauthi panchwa pehla pehli dusra dusri wala wali wale bachche bacche ek do teen char paanch गो ठो छौ पहिला पहिली पहिले पहिलका पहिलकी मंझिला मंझिली संझला संझली संझिला ज्येष्ठ कनिष्ठ जेठ जेठका बीचवाला सबसे
     नाम नांव असल असली घर घरेलू प्यार पुकार पुकारते बुलाते बुलाता बोलते बोलता बोले बोला कहते कहता कहलाते रखे रखा रखी रखल लिखिए लिखो लिख लीजिए बताते बताए बोलिए सुनिए देखिए देखो जानते मालूम याद भूल भुला भुलाइल गइनी गइली गइल गइलें भइल भइली बानी बाड़न बाड़ी हउवें हउवन रहलन रहलें रहली रहे रहल हईं हई हउए
     बच्चा बच्चे बच्चों संतान औलाद लइका लइकी लड़की लड़का जुड़वा जुड़वां जौंआ जौवा बचपन बचपने छुटपन जवान बूढ़ा बीमार बीमारी कुंवारा कुंवारी कुँवारी शादीशुदा बियाह ब्याह विवाह शादी ससुराल मायका नैहर बहू दामाद पोता पोती नाती भतीजा भतीजी भांजा भांजी
     था थी थे थीं हुआ हुई हुए हुईं हुवा गया गई गए गयी गये चुका चुकी चुके हो होगा होगी होता होती होते दिया दिए दी दे देता देती लिया लिए ली ले लेता करता करती करते करना करने कर पराया पराई धन किया किए पड़ता पड़ती पड़ा पड़ेगा रहता रहती रहते रहना रहा रही चल चला चली चले चलता चलाता चलाती चलाते जाता जाती जाते आता आती आते आया आई आए पढ़ता पढ़ती पढ़ते पढ़ पढ़ा पढ़ी पढ़ाई पढ़ाता पढ़ाती कमाता कमाते कमाती देखता देखती देखते बन बना बनी बने मर मरा मरी खतम खत्म गुजर गुजरे बसा बसी बसे मिला मिली लगा लगी लगता
@@ -63,7 +65,7 @@
   const BREAK = /^(और|फिर|and|then|or|आउर|अउर|एवं|तथा|आ|फेर|फेरु)$/, IS = /^(है|हैं|था|थे|थी|थीं|बा|ह|रहे|is|are|was|were)$/;
   const SON = /^(चाचा|काका|ताऊ|uncle|बेटा|बेटे|बेटों|बेटवा|भाई|भाय|भइया|भैया|लडका|लडके|लइका|पुत्र|sons?|brothers?|boys?)$/, GIRL = /^(बुआ|फुआ|फूफी|आपा|बाजी|aunty|aunt|बेटी|बेटियां|बेटियों|बिटिया|बहन|बहिन|बहनें|दीदी|लडकी|लडकियां|लइकी|पुत्री|पुत्रियां|daughters?|sisters?|girls?)$/, kid = (w) => SON.test(w) || GIRL.test(w);
   const MANY_GIRLS = /^(बेटियां|बेटियों|बहनें|लडकियां|पुत्रियां|daughters|sisters|girls)$/, MANY_BOYS = /^(sons|brothers|boys)$/, MAYBE_BOYS = /^(बेटे|बेटों|लडके)$/; // "बड़े बेटे अनिल" is one son
-  const HE = /^(छोटा|बडा|मझला|मंझला|संझला|छोटका|बडका|मझिला|मंझिला|पहला|पहिला|दूसरा|तीसरा|चौथा|पांचवां)$/, SHE = /^(छोटी|बडी|मझली|मंझली|संझली|छोटकी|बडकी|मझिली|मंझिली|पहली|पहिली|दूसरी|तीसरी|चौथी|पांचवीं)$/;
+  const HE = /^(छोटा|बडा|मझला|मंझला|संझला|छोटका|बडका|मझिला|मंझिला|पहला|पहिला|पहिल|पहिलका|दूसरा|दोसर|दोसरा|दोसरका|दुसरका|तीसरा|तेसर|तेसरा|तेसरका|चौथा|चारिम|पांचवां|पांचम)$/, SHE = /^(छोटी|बडी|मझली|मंझली|संझली|छोटकी|बडकी|मझिली|मंझिली|पहली|पहिली|पहिलकी|दोसरकी|दुसरकी|तेसरकी|दूसरी|तीसरी|चौथी|पांचवीं)$/;
   const MARK = (w) => HE.test(w) || SHE.test(w) || /^(सबसे|छोट|बड|जेठ|ज्येष्ठ|कनिष्ठ|छोटे|बडे|मझले|दूसरे|तीसरे|चौथे|पहले|एक|नाम|first|second|third|fourth|fifth|youngest|eldest|elder|younger|name|named|other|उसका|उसकी|उसके)$/.test(w);
   const AFTER = /^(बाद|उससे|उनसे|ओकरा|ओकर|इसके|नीचे|niche|neeche|after|below|आखिर|last)$/; // "ओकरा बाद रामदेव"
   const OOPS = /^(नहीं|नही|ना|no|not|sorry|सॉरी|माफ|कीजिए|करिए|गलती|मतलब|i|mean|actually|wait|just|अरे|its|it|s|जी|nahi|nahin|मेरा|galti|से|rather|हो|गया|गई|गइल|भूल)$/, REAL = /^(जेकर|जिसका|जिसकी|जिनका|whose|असली|असल|real|full|पूरा)$/, PET = /^(घर|घरेलू|प्यार|पुकार|pet|nick|home)$/, ALIAS = /^(उर्फ|urf|alias)$/;
@@ -76,6 +78,8 @@
     const key = W.split(text), n = raw.length, none = Object.assign([], { loose: false });
     if (!n || key.length !== n) return Object.assign(W.people(text), { loose: true });
     raw.forEach((w, i) => { if (/^(fua|phua|foofi|phuphi)$/i.test(w)) key[i] = 'फुआ'; });
+    // Told by a son's widow, the owner's children are her husband, her देवर and her ननद.
+    if (key.some((w) => /^(देवर|भैंसुर|ननद)$/.test(w))) key.forEach((w, i) => { key[i] = { देवर: 'भाई', भैंसुर: 'भाई', जेठ: 'भाई', पति: 'भाई', घरवाला: 'भाई', मरद: 'भाई', ननद: 'बहन' }[w] || w; });
     const no = (i) => /^(no|not|any|कोई|एको)$/.test(key[i - 1] || '') && (/^(no|not|any)$/.test(key[i - 1]) || /^(नहीं|नही|ना)$/.test(key[i + 1] || '')) || (/^(नहीं|नही)$/.test(key[i + 1] || '') && !/^(नहीं|नही)$/.test(key[i + 2] || '')), child = (i) => i >= 0 && i < n && kid(key[i]) && !no(i);
     const at = new Set(W.nameWords(raw, key).filter((i) => !ORDINARY.has(key[i]) && !ORDINARY.has(W.norm(raw[i])) && !HONOUR.test(key[i]) || LAST(raw[i]) && i > 0 && !stop[i] || key[i] === 'सूरत' && key[i - 1] === 'राम')), free = (i) => i >= 0 && i < n && at.has(i) && !BREAK.test(key[i]);
     raw.forEach((w, i) => { if (W.norm(w) === 'गया' && !stop[i + 1] && /^(प्रसाद|सिंह|लाल)$/.test(W.norm(raw[i + 1] || ''))) at.add(i);
@@ -104,13 +108,14 @@
         if (!u) { u = { a: j, b: j + 1, doubt: [] }; units.push(u); continue; }
         const ended = LAST(p) && u.b - u.a > 1;
         const own = whole(w), size = u ? u.b - u.a : 0;
-        const opens = size > 1 && ((/^(राम|ram)$/i.test(w) && j + 1 < e && !LAST(raw[j + 1])) || TITLE(w) || (W.norm(w) === W.norm(p) && LAST(w))); // "राम जतन राम रतन"
+        const opens = size > 1 && ((/^(राम|ram)$/i.test(w) && j + 1 < e && !LAST(raw[j + 1])) || TITLE(w) || (W.norm(w) === W.norm(p) && LAST(w)) || (LAST(p) && !LAST(raw[j + 1] || '-') === false && GIVEN(w) && j + 1 < e && LAST(raw[j + 1]))); // "राम जतन राम रतन"
         if (!opens && (TITLE(p) || LAST(w))) { u.b = j + 1; if (size === 1 && GIVEN(p) && /^(राम|ram)$/i.test(w)) u.pair = true; }
         else if (!ended && !opens && size === 1 && FORE(p)) { u.b = j + 1; if (GIVEN(w) && !TWIN(w)) u.doubt.push(j); else if (TWIN(w)) u.pair = true; }
         else if (!ended && !opens && size === 1 && HALF(p) && TWIN(w)) { u.b = j + 1; u.pair = true; } // "सीता राम", "उमा शंकर": two children, if two are still to come
         else if (!ended && !opens && u.b - u.a === 1 && !own) { u.b = j + 1; u.doubt.push(j); } // "सुरेश मोहन": one name or two?
         else { if (!ended && !opens) guesses += own ? 0.01 : 1; u = { a: j, b: j + 1, doubt: [] }; units.push(u); }
       }
+      if (/^(में|मे)$/.test(key[e] || '') && units.length > 1 && u.b - u.a === 1 && u.a > i && !GIVEN(raw[u.a])) units.pop(); // "मंजू देवी आरा में": a town
       i = e - 1;
     }
     if (!units.length) return none;
@@ -146,6 +151,11 @@
         return p;
       }
       const k = key.slice(u.b, v.a).findIndex(kid), theirs = k > 0 && /^(उसका|उसकी|उसके|उनका|उनकी|उनके|his|her|their)$/.test(key[u.b + k - 1]), is = key.slice(u.b, v.a).map((w) => IS.test(w)).lastIndexOf(true);
+      if (k >= 0) { // "असलम अंसारी हमारी बहन शबनम खातून": whose word is "बहन"? The one it fits, when only one of the two names fits it
+        const ks = GIRL.test(key[u.b + k]) ? 'f' : 'm', who = (x) => W.sexGuess(raw.slice(x.a, x.b).join(' ')), gu = who(u), gv = who(v);
+        if (gu && gu !== ks && gv === ks) { let i = u.b + k; while (i > u.b && phrase(key[i - 1])) i--; return i; }
+        if (gv && gv !== ks && gu === ks) return u.b + k + 1;
+      }
       if (ahead || theirs || k < 0) { const s = k < 0 ? key.slice(u.b, v.a).findIndex(MARK) : k; if (s < 0) return is < 0 ? v.a : u.b + is + 1; let i = u.b + s; while (i > u.b && phrase(key[i - 1])) i--; return k < 0 && is >= 0 && u.b + is + 1 > i ? u.b + is + 1 : i; }
       const told = is >= 0 && is < k && ((/^(is|are|was|were)$/.test(key[u.b + is]) && key.slice(u.b + is + 1, u.b + k).every((w) => /^(a|the|my|our|his|her|elder|younger|eldest|youngest|real|own|मेरा|मेरी|मेरे|हमारा|हमारी|हमारे|छोटी|छोटा|बडी|बडा)$/.test(w))) || (is + 1 === k && IS.test(key[v.b] || '') && kid(key[v.b + 1] || ''))); // "Suresh is son Geeta is daughter"
       return is >= 0 && !told ? u.b + is + 1 : u.b + k + 1;
@@ -160,7 +170,7 @@
       const s = edge[k], e = Math.min(edge[k + 1], u.rest == null ? n : Math.max(u.rest, u.b)), words = key.slice(s, e), x = W.person(raw.slice(s, e).join(' ')), name = raw.slice(u.a, u.b).map((w) => w.charAt(0).toUpperCase() + w.slice(1)).join(' ');
       let l = u.a; while (l > s && !stop[l] && !BREAK.test(key[l - 1])) l--; let r = u.b; while (r < e && !stop[r] && !BREAK.test(key[r])) r++; const mine = [], other1 = /^(का|की|के|s)$/.test(key[u.b] || ''); for (let i = l; i < r; i++) if (says(i) && !(other1 && i > u.a)) mine.push(i); /* "सुरेश की बहन" is not सुरेश */ const near = mine.length > 0, far = (i) => (i < u.a ? u.a - i : i - u.b + 1);
       let sex = null; const all = near ? mine : Array.from({ length: e - s }, (_, i) => s + i).filter((i) => says(i) && !(other1 && i > u.a)); if (all.length) sex = GIRL.test(key[all.reduce((a, i) => (far(i) < far(a) ? i : a))]) ? 'f' : 'm'; else if (x.age != null) sex = x.sex;
-      if (!sex) { const glued = k > 0 && !stop[u.a - 1] && key.slice(units[k - 1].b, u.a).every((w) => w === 'सबसे' || size(w)); sex = (after ? next(u) : glued && !before ? null : u.a > s && !/^(पहला|पहिला|दूसरा|दोसर|दोसरा|तीसरा|तेसर|चौथा|पांचवां)$/.test(key[u.a - 1]) ? size(key[u.a - 1]) : null) || W.sexOfName(name); } // "दूसरा पूजा" counts the children, it does not make her a son
+      if (!sex) { const glued = k > 0 && !stop[u.a - 1] && key.slice(units[k - 1].b, u.a).every((w) => w === 'सबसे' || size(w)); sex = (after ? next(u) : glued && !before ? null : u.a > s && !/^(पहला|पहिला|पहिल|पहिलका|दूसरा|दोसर|दोसरा|दोसरका|दुसरका|तीसरा|तेसर|तेसरा|तेसरका|चौथा|चारिम|पांचवां|पांचम)$/.test(key[u.a - 1]) ? size(key[u.a - 1]) : null) || W.sexOfName(name); } // "दूसरा पूजा" counts the children, it does not make her a son
       const other = (ws) => ws.some((w, i) => ((W.small(w) > 0 && W.small(w) < 12 && !/^(साल|बरस|बरिस|महीने|महीना|दिन|years?|months?|days?)$/.test(ws[i + 1] || '')) || /^(दूसरा|दूसरी|तीसरा|तीसरी|चौथा|चौथी|पांचवां|पांचवी|छठा|another|other|third|fourth|fifth)$/.test(w)) && W.DEAD.test(' ' + ws.slice(i).join(' ') + ' '));
       if (x.status === 'dead' && (other(key.slice(u.b, e)) || other(key.slice(s, u.a)))) x.status = null; // "गीता और एक बचपन में मर गया": that one has died, not गीता
       return { name, sex, status: x.status, age: x.age, s, e, a: u.a, b: u.b, own: all.length > 0, near: near ? [l, r] : null };
@@ -178,6 +188,7 @@
         for (let j = k + step, c = 1; out[j] && !out[j].own && (num ? c < num : true); j += step, c++) if (!out[j].sex || num) set(out[j]);
       }
     });
+    for (const p of out) { const g = W.sexGuess(p.name); if (g && p.sex && g !== p.sex) p.sex = null; } // "असलम", a sister? Then it is asked
     const seen = [];
     for (const p of out) {
       const w = W.split(p.name), old = seen.find((x) => { const y = W.split(x.name), same = (a, b) => sound(a) === sound(b); return same(w[0], y[0]) && (w.length === 1 || y.length === 1 || (w.length === y.length && w.every((z, i) => same(z, y[i])))); });

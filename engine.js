@@ -194,7 +194,8 @@
     }
     if (!sp.length && !A['spouse:' + p.id]) yield make(c, bySex('wife', 'husband', 'spouse'), 'spouse', 'spouse:' + p.id, p);
 
-    yield* group(c, 'alive', [...sp, ...ks].filter((x) => !x.status), p);
+    const open = [...sp, ...ks].filter((x) => !x.status), baby = (x) => x.unnamed && !x.name;
+    yield* group(c, 'alive', open.filter((x) => !baby(x)), p); for (const x of open.filter(baby)) yield* group(c, 'alive', [x], p); // a child who was never named is asked about alone
     if (!grown(p)) yield* group(c, 'adult', ks.filter((x) => x.status !== 'dead' && x.age == null && x.adult == null && x.id !== c.speaker && !x.spouses.length && !kids(c, x.id).length), p);
     for (const x of [...sp, ...ks]) if (x.status === 'dead' && !x.died && !A['died:' + x.id]) yield make(c, 'died', 'year', 'died:' + x.id, x);
   }
