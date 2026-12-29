@@ -23,14 +23,14 @@
     नहीं nahi nahin nhi nahee naheen nahii|कोई koi koyi|कुछ kuch kuchh|और aur|वो wo woh vo voh|ये ye yeh|उसका uska|उसकी uski|उसके uske|उनका unka|उनकी unki|उनके unke|उसको usko|उनको unko|इसका iska|इसकी iski|
     मेरा mera|मेरी meri|हमारा hamara humara|हमारी hamari humari|हमारे hamare humare|हम hum|हमको humko hamko|हमें humein hume hamen|मुझे mujhe mujhko|का ka|की ki|के ke|को ko|भी bhi|शादी shadi shaadi shadee|शादीशुदा shadishuda|
     हो ho|गई gayi gai gyi|गए gaye gye gae|गया gaya gya|हुई hui|हुआ hua|हुए hue huye|गुजर guzar gujar guzr|मर mar|चल chal|बसे basey|रहे rahe rhe|रही rahi rhi|रहा raha rha|देहांत dehant dehaant|स्वर्गवास swargwas swargvas|
-    स्वर्गीय swargiya swargiy|निधन nidhan|इंतकाल intekal inteqal intaqal intkal intakal inteqaal intekaal|मौत maut|खत्म khatam khatm|मृत्यु mrityu|जीवित jivit jeevit|जिंदा zinda jinda|ठीक theek thik thk teek|सही sahi|गलत galat ghalat|गलती galti|सब sab|सभी sabhi|दोनों dono donon|बाकी baki baaki|
+    स्वर्गीय swargiya swargiy|निधन nidhan|इंतकाल intekal inteqal intaqal intkal intakal inteqaal intekaal|मौत maut|वफात wafat vafat wafaat|मरहूम marhoom marhum|खत्म khatam khatm|मृत्यु mrityu|जीवित jivit jeevit|जिंदा zinda jinda|ठीक theek thik thk teek|सही sahi|गलत galat ghalat|गलती galti|सब sab|सभी sabhi|दोनों dono donon|बाकी baki baaki|
     साल saal|पहले pehle pahle phle|पिछले pichle pichhle|सन san sann|हजार hazar hazaar hajar hajaar|पता pata pta|मालूम maloom malum|याद yaad yad|हिस्सा hissa hisa|हिस्से hisse|कितना kitna|कितनी kitni|कितने kitne|
     मिलेगा milega|मिलेगी milegi|मिलेंगे milenge|किसको kisko|किसका kiska|किसे kise|जमीन zameen jameen zamin jamin|बंटवारा batwara bantwara|वसीयत wasiyat vasiyat wasiat vasiat|झगडा jhagda jhagra|मुकदमा mukadma mukdama mukadama|
     लिखना likhna|लिखने likhne|लिखो likho|लिखिए likhiye likhie|लिख likh|मत mat|जरूरत zaroorat jarurat zarurat jaroorat zarurt|हटा hata|हटाओ hatao|छोड chhod|छोडिए chhodiye chodiye|छोडो chhodo chodo|जोड jod|जोडो jodo|जोडिए jodiye|डालो daalo dalo|डालिए daaliye daliye|डाल daal|रखो rakho|रखा rakha|रखिए rakhiye|
     दूसरी dusri doosri|दूसरा dusra doosra|पहली pehli pahli|तीसरी tisri teesri|फिर phir fir|बाद baad|लेकिन lekin|मगर magar|सिर्फ sirf|केवल kewal keval|अभी abhi|अब ab|क्या kya|कौन kaun kon|कैसे kaise|कब kab|
     कागज kagaz kagaj kaagaz|बचपन bachpan|अच्छा accha acha achha|अरे are arre arey|तो toh|मतलब matlab|लिखा likha|लिखे likhe|लिखी likhi|बनाए banaye|बनाई banayi banai|बनवाई banwayi banwai|बोलिए boliye|बोलो bolo|बोला bola|बताइए bataiye|बताओ batao|बता bata|कहा kaha|दोबारा dobara dubara|से se|
     एक ek|चार chaar|पांच paanch panch|छह chhe che chhah|सात saat|आठ aath|नौ nau|दस das|ग्यारह gyarah|बारह barah|तेरह terah|चौदह chaudah|पंद्रह pandrah|सोलह solah|सत्रह satrah|अठारह atharah|उन्नीस unnis|बीस bees|तीस tees|चालीस chalis|पचास pachas|
-    गोद godh|पुरुष purush|महिला mahila|औरत aurat|मर्द mard|आदमी aadmi admi|बिल्कुल bilkul|बहुत bahut bohot|बहू bahu|यही yahi yehi|इतने itne|इतना itna|वही wahi|अपना apna|अपनी apni|अपने apne|घर ghar|लोग log|वाली wali|वाला wala|वाले wale|किस kis|कहां kahan|कम kam|ज्यादा zyada jyada zyaada jyaada|ऊपर upar uper|नाबालिग nabalig naabalig|बालिग balig baalig|पढता padhta parhta|पढती padhti parhti|उम्र umar umr umra|शायद shayad|कल kal|जो jo|लेते lete|इतनी itni|गुजरे guzre gujre|गुजरी guzri gujri|गुजरा guzra gujra|बताएंगे batayenge bataenge|बताऊंगा bataunga bataoonga|पागल pagal|शर्म sharam sharm|ससुराल sasural|मायके maike mayke|चली chali|यहां yahan yaha|रहता rehta rahta|रहती rehti rahti|रहते rehte rahte|मिनट minat|रुकिए rukiye ruko|बेऔलाद beaulad`.split('|')) { const [hi, ...en] = row.trim().split(/\s+/); for (const e of en) ROMAN.set(e, hi); }
+    गोद godh|पुरुष purush|महिला mahila|औरत aurat|मर्द mard|आदमी aadmi admi|बिल्कुल bilkul|बहुत bahut bohot|बहू bahu|यही yahi yehi|इतने itne|इतना itna|वही wahi|अपना apna|अपनी apni|अपने apne|घर ghar|लोग log|वाली wali|वाला wala|वाले wale|किस kis|कहां kahan|आधा aadha adha|आधी aadhi|बराबर barabar|किसकी kiski|किसके kiske|केतना ketna|हमरा hamra|सबको sabko|कट्ठा kattha|देना dena|पड़ेगा padega|बटेगा batega bantega|बटेगी bategi bantegi|पाएगा payega paega|भाग bhaag|लिए liye|लिया liya|एकदम ekdum ekdam|सबका sabka|परिवार parivar pariwar|सब sb|बताया bataya|बढिए badhiye|अकेली akeli|कम kam|ज्यादा zyada jyada zyaada jyaada|ऊपर upar uper|नाबालिग nabalig naabalig|बालिग balig baalig|पढता padhta parhta|पढती padhti parhti|उम्र umar umr umra|शायद shayad|कल kal|जो jo|लेते lete|इतनी itni|गुजरे guzre gujre|गुजरी guzri gujri|गुजरा guzra gujra|बताएंगे batayenge bataenge|बताऊंगा bataunga bataoonga|पागल pagal|शर्म sharam sharm|ससुराल sasural|मायके maike mayke|चली chali|यहां yahan yaha|रहता rehta rahta|रहती rehti rahti|रहते rehte rahte|मिनट minat|रुकिए rukiye ruko|बेऔलाद beaulad`.split('|')) { const [hi, ...en] = row.trim().split(/\s+/); for (const e of en) ROMAN.set(e, hi); }
   // English words too, so these count as Hindi only beside other Hindi ones: "do bete" is two sons, "I do" is not.
   const EITHER = new Map(Object.entries({ ha: 'हां', do: 'दो', teen: 'तीन', char: 'चार', me: 'में', mein: 'में', main: 'मैं', mai: 'मैं', to: 'तो', hi: 'ही', mere: 'मेरे', par: 'पर', pe: 'पर', bas: 'बस', base: 'बसे', god: 'गोद', na: 'ना', so: 'सो', the: 'थे', ma: 'मां', sal: 'साल', case: 'केस', sau: 'सौ' }));
   function split(s) {
@@ -44,18 +44,18 @@
   // ---- numbers -------------------------------------------------------------
   const TENS = {
     0: 'शून्य zero', 1: 'एक one एगो एकटा एके', 2: 'दो two दू दुइ दूगो दुइए दूइए', 3: 'तीन three तीने तिनगो', 4: 'चार four चारि चारे', 5: 'पांच five',
-    6: 'छह छः छे छ छव six chhe chhah', 7: 'सात seven saat', 8: 'आठ eight aath', 9: 'नौ nine nau नव', 10: 'दस ten das', 11: 'ग्यारह eleven gyarah',
-    12: 'बारह twelve barah', 13: 'तेरह thirteen', 14: 'चौदह fourteen', 15: 'पंद्रह पन्द्रह fifteen', 16: 'सोलह sixteen', 17: 'सत्रह seventeen',
-    18: 'अठारह अट्ठारह eighteen', 19: 'उन्नीस nineteen उनइस उन्नैस', 20: 'बीस twenty', 21: 'इक्कीस', 22: 'बाईस बाइस', 23: 'तेईस तेइस', 24: 'चौबीस',
-    25: 'पच्चीस', 26: 'छब्बीस', 27: 'सत्ताईस सत्ताइस', 28: 'अट्ठाईस अट्ठाइस अठ्ठाईस', 29: 'उनतीस उन्तीस', 30: 'तीस thirty', 31: 'इकतीस इकत्तीस',
+    6: 'छह छः छे छ छव six chhe chhah', 7: 'सात seven saat', 8: 'आठ eight aath', 9: 'नौ nine nau नव', 10: 'दस ten das', 11: 'ग्यारह एगारह इगारह eleven gyarah',
+    12: 'बारह twelve barah', 13: 'तेरह thirteen', 14: 'चौदह fourteen', 15: 'पंद्रह पन्द्रह fifteen', 16: 'सोलह sixteen', 17: 'सत्रह सतरह seventeen',
+    18: 'अठारह अट्ठारह अठ्ठारह eighteen', 19: 'उन्नीस nineteen उनइस उन्नैस', 20: 'बीस twenty', 21: 'इक्कीस', 22: 'बाईस बाइस', 23: 'तेईस तेइस', 24: 'चौबीस',
+    25: 'पच्चीस पचीस', 26: 'छब्बीस', 27: 'सत्ताईस सत्ताइस', 28: 'अट्ठाईस अट्ठाइस अठ्ठाईस', 29: 'उनतीस उन्तीस', 30: 'तीस thirty', 31: 'इकतीस इकत्तीस',
     32: 'बत्तीस', 33: 'तैंतीस', 34: 'चौंतीस', 35: 'पैंतीस', 36: 'छत्तीस', 37: 'सैंतीस', 38: 'अड़तीस', 39: 'उनतालीस', 40: 'चालीस forty',
     41: 'इकतालीस', 42: 'बयालीस', 43: 'तैंतालीस', 44: 'चौवालीस चवालीस', 45: 'पैंतालीस', 46: 'छियालीस', 47: 'सैंतालीस', 48: 'अड़तालीस',
     49: 'उनचास', 50: 'पचास fifty', 51: 'इक्यावन', 52: 'बावन', 53: 'तिरपन', 54: 'चौवन', 55: 'पचपन', 56: 'छप्पन', 57: 'सत्तावन',
-    58: 'अट्ठावन', 59: 'उनसठ', 60: 'साठ sixty', 61: 'इकसठ', 62: 'बासठ', 63: 'तिरसठ', 64: 'चौंसठ', 65: 'पैंसठ', 66: 'छियासठ',
-    67: 'सड़सठ', 68: 'अड़सठ', 69: 'उनहत्तर', 70: 'सत्तर seventy', 71: 'इकहत्तर', 72: 'बहत्तर', 73: 'तिहत्तर', 74: 'चौहत्तर', 75: 'पचहत्तर',
+    58: 'अट्ठावन', 59: 'उनसठ', 60: 'साठ sixty', 61: 'इकसठ', 62: 'बासठ', 63: 'तिरसठ', 64: 'चौंसठ', 65: 'पैंसठ पैसठ', 66: 'छियासठ',
+    67: 'सड़सठ', 68: 'अड़सठ', 69: 'उनहत्तर', 70: 'सत्तर seventy', 71: 'इकहत्तर', 72: 'बहत्तर', 73: 'तिहत्तर', 74: 'चौहत्तर', 75: 'पचहत्तर पिचहत्तर',
     76: 'छिहत्तर', 77: 'सतहत्तर', 78: 'अठहत्तर', 79: 'उन्यासी उनासी', 80: 'अस्सी eighty', 81: 'इक्यासी', 82: 'बयासी', 83: 'तिरासी',
-    84: 'चौरासी', 85: 'पचासी', 86: 'छियासी', 87: 'सत्तासी सतासी', 88: 'अट्ठासी अठासी', 89: 'नवासी', 90: 'नब्बे ninety', 91: 'इक्यानवे इक्यानबे',
-    92: 'बानवे बानबे', 93: 'तिरानवे तिरानबे', 94: 'चौरानवे', 95: 'पचानवे पंचानवे', 96: 'छियानवे', 97: 'सत्तानवे', 98: 'अट्ठानवे अठानवे',
+    84: 'चौरासी', 85: 'पचासी पिचासी', 86: 'छियासी', 87: 'सत्तासी सतासी', 88: 'अट्ठासी अठासी', 89: 'नवासी', 90: 'नब्बे ninety', 91: 'इक्यानवे इक्यानबे',
+    92: 'बानवे बानबे', 93: 'तिरानवे तिरानबे', 94: 'चौरानवे चौरानबे', 95: 'पचानवे पंचानवे पचानबे पंचानबे', 96: 'छियानवे छियानबे', 97: 'सत्तानवे सत्तानबे', 98: 'अट्ठानवे अठानवे अट्ठानबे अठानबे',
     99: 'निन्यानवे निन्यानबे',
   };
   const NUM = new Map();
@@ -102,12 +102,12 @@
     const s = line(text), nums = numbers(text), rough = / (या|शायद|लगभग|करीब|आसपास|अंदाज|about|around|maybe|or|roughly) /.test(s);
     const direct = nums.find((x) => x.n >= 1850 && x.n <= now);
     if (direct) return { year: direct.n, about: rough };
-    if (/ (पिछले|पिछला|पछिला|गए|गये) (साल|वर्ष|बरस|बरिस|बरख) | last year /.test(s)) return { year: now - 1, about: false };
+    if (/ (पिछले|पिछला|पछिला|गए|गये) (साल|वर्ष|बरस|बरिस|बरख) | last year /.test(s) && !/ (गुजर|मर|चले|चल|हो|बीत|निकल|रह|बस) (गए|गये) (साल|वर्ष|बरस|बरिस|बरख) | (उसके|उनके|इसके|उससे|उनसे|से|के) (पिछले|पिछला|पछिला) /.test(s)) return { year: now - 1, about: false };
     if (/ (इस|इसी) (साल|वर्ष|बरस) | this year /.test(s)) return { year: now, about: false };
     let k = nums.findIndex((x) => x.n > 0 && x.n < 120 && YEARS.test(x.next));
     if (k >= 0 && / (साल|बरस|बरिस|बरख|वर्ष|years?|yrs?) (से |ही |तो |त |करीब |पूरे )*(पहले|पहिले|पहिने|पूर्व|हो गए|हो गये|हो गया|हो गइल|हो गेल|भेल|भइल|हुए|हुआ|बीत गए|बीत गया|ago|back) /.test(s)) {
       if (nums[k].n === 1 && k && nums[k - 1].end === nums[k].at - 1) k--; // "दस एक साल पहले" is about ten
-      return Object.assign({ year: now - nums[k].n, about: true }, / ((?!आज |अब |अभी )\S+ से|उनसे|उससे|इनसे|इससे|हमसे|मुझसे) (\S+ ){1,2}(साल|बरस|बरिस|वर्ष|बरख) (पहले|पहिले|पहिने|पूर्व) /.test(s) ? { than: true } : {}); // "बाबूजी से दो साल पहले" may not count from today
+      return Object.assign({ year: now - nums[k].n, about: true }, / ((?!आज |अब |अभी )\S+ (से|के|सं)|उनसे|उससे|इनसे|इससे|हमसे|मुझसे|उनके|उसके) (\S+ ){1,3}(साल|बरस|बरिस|वर्ष|बरख) (पहले|पहिले|पहिने|पूर्व) | (पहले|पहिले|पहिने|पूर्व) (?!आज |अब |अभी )(\S+ ){1,3}(से|के) $/.test(s) ? { than: true } : {}); // "बाबूजी से दो साल पहले" may not count from today
     }
     const two = nums.find((x) => x.n > 0 && x.n < 100 && (/^(सन|सन्|in)$/.test(x.prev) || /^(में|मे)$/.test(x.next))); // "सन् सत्तासी में"
     return two ? { year: two.n > now % 100 ? 1900 + two.n : 2000 + two.n, about: rough } : null;
@@ -115,10 +115,10 @@
 
   // ---- yes, no, living, dead -----------------------------------------------
   // Whole words only. "मोहन रह रहा है" holds "न रह", मृत्युंजय is a name, and गुजरात is where many sons work: none of them has died.
-  const DEAD = / (नहीं|नही|न) (रह(?! रह)|रहे|रही|रहा|रहीं) | इस दुनिया में (नहीं|नही)| अब (नइखी|नइखे|नइखन|नै छथि|नहि छथि|ना बाडी|ना बाडे)| गुजर(?!ात)| देहांत| देहान्त| निधन| स्वर्गवास| स्वर्गीय| चल बस| मृत्यु(?!ं)| मर (ग|चु)| मरि ग| मरल| मरला| मुअल| मुइल| इंतकाल| इन्तकाल| इंतेकाल| इन्तेकाल| फौत| एक्सपायर| expire | मौत| खत्म हो| खतम हो| सिधार| को मरे | शांत हो| died | dead | expired | passed (?!.{0,16}(matric|class|exam|school|college|inter|degree|test|board|standard|th |b\.?a |m\.?a |bsc|bcom))| late | no more | deceased | left us | left this world | not alive | not living | no longer living | no longer alive | not with us /;
+  const DEAD = / (नहीं|नही|न) (रह(?! रह)|रहे|रही|रहा|रहीं) | (जीवित|जिंदा|जिन्दा|जीयत|जियत) (नहीं|नही|ना|नइखे|नइखन|नै) | मृतक? | दिवंगत| मरे हुए | सिधार| स्वर्ग (में|मे|चल|लोक)| heaven | इस दुनिया में (नहीं|नही)| (अब|आब) (नै अछि|नहि अछि|नै छै|नहि छै|नइखी|नइखे|नइखन|नै छथि|नहि छथि|ना बाडी|ना बाडे)| गुजर(?!ात)| देहांत| देहान्त| निधन| स्वर्गवास| स्वर्गीय| चल बस| मृत्यु(?!ं)| मर (ग|चु)| मरि ग| मरल| मरला| मुअल| मुइल| इंतकाल| इन्तकाल| इंतेकाल| इन्तेकाल| फौत| एक्सपायर| expire | वफात| मरहूम| को प्यार(?:ा|े|ी) हो| दुनिया (?:से |को )?(?:छोड|चल ब|चले ग|चली ग|विदा|रुख)| सिधार(?:े|) (?:ग|चु|हो)| सिधारे | दिवंगत| (?:वैकुंठ|बैकुंठ|गोलोक|स्वर्ग)वासी| जन्नत नसीब| मौत| खत्म हो| खतम हो| सिधार| को मरे | शांत हो| died | dead | expired | passed (?!.{0,16}(matric|class|exam|school|college|inter|degree|test|board|standard|th |b\.?a |m\.?a |bsc|bcom))| late | no more | deceased | left us | left this world | not alive | not living | no longer living | no longer alive | not with us /;
   const DEAD_ALL = new RegExp(DEAD.source, 'g');
   const ALIVE = /जीवित|जिंदा|जिन्दा|जीयत|जियत|जिबैत| alive | living /;
-  const NO = / (नहीं|नही|नाहीं|नाहि|नहि|नै|नइखे|नइखन|no|nope|nahi|nahin|nai|not|never|none|nobody|didn t|doesn t|don t|isn t|wasn t|aren t|weren t|hasn t|haven t|didnt|doesnt|isnt|wasnt) |^ (ना|न|मत) | (न|ना) (था|थी|थे|है|हैं|हुआ|हुई|हुए) /;
+  const NO = / (नहीं|नही|नाहीं|नाहि|नहि|नै|नइखे|नइखी|नइखीं|नइखें|नइखन|no|nope|nahi|nahin|nai|not|never|none|nobody|didn t|doesn t|don t|isn t|wasn t|aren t|weren t|hasn t|haven t|didnt|doesnt|isnt|wasnt) |^ (ना|न|मत) | (न|ना) (था|थी|थे|है|हैं|हुआ|हुई|हुए) /;
   const YES = / (हां|हं|हा|जी|हंजी|बा|बाडे|बाडी|अछि|छथि|हवे|बिल्कुल|बिलकुल|सही|ठीक|yes|yeah|yep|haan|han|ji|right|correct|sure|थी|था|थे|है|हैं) /;
 
   function yesNo(text) { const s = line(text); return NO.test(s) ? false : YES.test(s) ? true : null; }
@@ -132,6 +132,8 @@
     const s = line(text);
     if (/(गलती|गलत|कमी|दिक्कत) (कुछ |कोई |भी )*(नहीं|नही|नाहीं|नइखे|नै|नहि) |(नहीं|नही) (कोई|कुछ) (गलती|दिक्कत|कमी) | (no|not|nothing|without) (\S+ )?(mistakes?|problems?|errors?|issues?) | (nothing|not) (\S+ )?wrong /.test(s)) return true; // "no, wrong" is a no
     if (/गलत|गलती|गडबड|कमी|दिक्कत|mistake|wrong|incorrect|problem|error/.test(s)) return false;
+    if (/ (ठीक|ठीके|सही|सहिये|right|correct|proper) (से |सही |नाम |साल |गिनती |करके |name |year )*(कर|करो|करिए|कीजिए|करें|लिखो|लिखिए|लिखें|बोलो|बोलिए|सुनो|सुनिए|बताओ|बताइए|पूछो) | (write|say|make|put|listen|fix) (\S+ )*(right|correct|properly) | correct (it|this|that|name|the) /.test(s)) return false; // "सही नाम लिखो", "correct it"
+    if (/ (क्या|कौन|किसका|किसकी|किसके|किसने|कब|कहां|कैसे|कैसन|क्यों|काहे|थोडे|थोडी|what|who|whose|why|when|where|how) /.test(s) && !/ (और क्या|हां|हं|yes) /.test(s)) return false; // "ये कौन है", "ये क्या लिख दिया है"
     if (/ (सब|सारे|सभी|सारा) (नाम )?(सही|ठीक|सहिये|ठीके) (?!नहीं|नही|नइखे|नै)| (all|everything|names) (names )?(are |is |r )?(fine|good|ok|okay|right|correct|perfect) /.test(s) && !/ (not|all but|except) /.test(s)) return true;
     if (/^ (ok|okay|ओके|यस|राइट|करेक्ट) /.test(s) && !NO.test(s)) return true;
     return yesNo(text);
@@ -144,11 +146,11 @@
   }
 
   // ---- people --------------------------------------------------------------
-  const FEMALE = 'लइकी|धिया|बेटी|बेटियां|बेटियों|बहन|बहिन|बहनें|लडकी|लडकियां|पुत्री|बिटिया|दीदी|बुआ|फुआ|पत्नी|घरवाली|मेहरारू|कनियां|बहू|मां|अम्मा|अम्मी|माता|माताजी|दादी|नानी|चाची|ताई|काकी|मौसी|मामी|सास|महिला|औरत|स्त्री|वाइफ|मदर|सिस्टर|डॉटर|daughters?|sisters?|girls?|wife|mother|grandmother|aunt|mom|mummy|female|woman|beti|behan';
-  const MALE = 'लइका|बेटा|बेटे|बेटों|बेटवा|भाई|भाय|भइया|लडका|लडके|पुत्र|भैया|पति|घरवाला|मरद|पिता|पिताजी|बाबूजी|बाबुजी|दादा|दादाजी|नाना|नानाजी|चाचा|चाचाजी|काका|ताऊ|ताऊजी|मामा|मौसा|फूफा|ससुर|ससुरजी|अब्बा|पापा|पापाजी|आदमी|पुरुष|पुरूष|मर्द|हसबैंड|हस्बैंड|फादर|ब्रदर|sons?|brothers?|boys?|husband|father|grandfather|uncle|dad|papa|male|man|beta|bhai';
+  const FEMALE = 'लइकी|धिया|बेटी|बेटियां|बेटियों|बहन|बहिन|बहनें|लडकी|लडकियां|पुत्री|बिटिया|दीदी|बुआ|फुआ|पत्नी|घरवाली|मेहरारू|कनियां|बहू|मां|अम्मा|अम्मी|माता|माताजी|दादी|नानी|चाची|ताई|काकी|मौसी|मामी|सास|मम्मी|मम्मा|परदादी|ग्रैंडमदर|महिला|औरत|स्त्री|वाइफ|मदर|सिस्टर|डॉटर|daughters?|sisters?|girls?|wife|mother|grandmother|aunt|mom|mummy|female|woman|beti|behan';
+  const MALE = 'लइका|बेटा|बेटे|बेटों|बेटवा|भाई|भाय|भइया|लडका|लडके|पुत्र|भैया|पति|घरवाला|मरद|पिता|पिताजी|बाबूजी|बाबुजी|दादा|दादाजी|नाना|नानाजी|चाचा|चाचाजी|काका|ताऊ|ताऊजी|मामा|मौसा|फूफा|ससुर|ससुरजी|अब्बा|पापा|पापाजी|आदमी|पुरुष|पुरूष|मर्द|हसबैंड|हस्बैंड|पतिदेव|मिस्टर|डैडी|डैड|परदादा|ग्रैंडफादर|फादर|ब्रदर|mister|hubby|daddy|sons?|brothers?|boys?|husband|father|grandfather|uncle|dad|papa|male|man|beta|bhai';
   const F = new RegExp(` (${FEMALE}) `), M = new RegExp(` (${MALE}) `);
   // In "पिताजी की बहन" only the sister counts, and in "बेटी है, बेटा नहीं" only the daughter.
-  const OWNER_OF = new RegExp(` \\S+ (का|की|के|s)(?= (${FEMALE}|${MALE}) )`, 'g'), NOT_THAT = new RegExp(` (${FEMALE}|${MALE}) (नहीं|नही|ना)(?= )`, 'g');
+  const OWNER_OF = new RegExp(` (?:\\S+ (?:जी|साहब)|\\S+) (?:का|की|के|s)(?= (?:${FEMALE}|${MALE}) )`, 'g'), NOT_THAT = new RegExp(` (${FEMALE}|${MALE}) (नहीं|नही|ना)(?= )`, 'g');
   function sex(text) {
     const s = line(text).replace(OWNER_OF, '').replace(NOT_THAT, ''), f = s.search(F), m = s.search(M);
     return f < 0 && m < 0 ? null : m < 0 ? 'f' : f < 0 ? 'm' : f < m ? 'f' : 'm';
@@ -168,6 +170,7 @@
     शादी शादीशुदा विवाह हो गई गयी गया गए गये हुई हुआ हुए चुकी चुके चुका नहीं नही ना न रहे रही रहा रहीं गुजर गुज़र देहांत देहान्त निधन स्वर्गवास स्वर्गीय स्व मर मृत्यु जीवित ज़िंदा अब अभी कोई
     पहला पहली पहले दूसरी दूसरा दूसरे तीसरी तीसरा तीसरे चौथी चौथा चौथे पांचवी पांचवीं पांचवां पांचवें छठी छठा छठे सातवां सातवीं अगला अगली आखिरी साल बरस सन सन् बता बताया भूल भूले भैया लिखिए लिखो लिख लीजिए दीजिए
     बंटवारा बटवारा बंटवारे मौखिक लापता गुम गायब पागल अकेले अकेला अकेली धन्यवाद शुक्रिया नमस्ते नमस्कार प्रणाम नेटवर्क आवाज शर्म शरम अस्पताल विकलांग गूंगा बहरा सौतेला सौतेली निःसंतान निसंतान रसीद जमाबंदी केवाला वसीयत शादियां गडबड गड़बड़ शायद उसमें जिसमें इतनी इतना लेते लेती लेता बोलना मना मायके ससुराल चली चले चला बताएगा बताएगी बताएंगे बताऊंगा बनाया बनाई बनाए लिखी लिखे लिखा पहिलकी दुसरकी बिसर गइनी बाप pranam namaste thank thanks thankyou good morning evening missing separated need mad stepson stepdaughter marriages registered registerd made daugther network for with by into onto under him himself herself themselves
+    लिखल लिखलका भेबे भेबो हमनी तोहनी केलनि लेलनि देलनि भेलनि करेली कइले कइली लेले लेली खाली गोटे नीके नीक सँग एही एहि ओही ओहि बहिनोइ बहनोई वालिद वालिदा वल्द रहै रहथि छलनि छलथि छलै छलीह छलाह छलखिन छनि छन्हि छैक अछि आब नहि पैघ छोट दोसर दोसरा दोसरका तेसर तेसरका चारिम पहिल पहिला पहिलका ककरो केकरो किनको हुनकर हुनका हुनक ओकर पिताक माइक बाबूक एकेटा एकेगो दुइए दुइएटा तकर ताहि जे जाहि जेकर कटती कटता गुजरने मरने निकाह परिवार बढिए badhiye bataya sabka itna parivar uncle papa chachu dadi
     कुंवारा कुंवारे कुंवारी अविवाहित तलाक तलाकशुदा विधवा विधुर भाग भागी bachelor divorced widow widower spinster ज़मीन काग़ज़ खाता खतियान श्री श्रीमती कहते बोलते बुलाते पुकारते क्या कौन जो कि सब सभी सारे दोनों तीनों चारों लोग परिवार बचपन जवानी बीमारी बीमार एक्सीडेंट दुर्घटना काम नौकरी खेती घर गांव शहर बाहर
     दिया दी दे लिया ली कर करता करती करते रह रहता रहती रहते होता होती होते बहुत थोड़ा कम ज़्यादा पता मालूम याद ऐसा ऐसे वैसे मने माने यानी इधर उधर यहां वहां
     हमार हमरा हमरे ओकर ओकरा उनकर नांव बा बाड़े बाड़ी बानी रहल रहले रहली गइल गइले गइली भइल हवे हवें अछि छथि छथिन छनि छलाह गेल गेलाह गेली भेल नइखे नइखन नाहीं नहि नै हं छोट बड़ मेहरारू मरद कनियां बहिन भाय भइया बेटवा बिटिया लइका लइकी
@@ -180,6 +183,7 @@
     write written add include put leave out remove skip forgot forget remember let wait sorry again repeat say tell told married unmarried baby infant birth childhood young age adult minor people person family
     छोटकी छोटका बड़की बड़का मझिला मझिली सगी सगा माई मइया हमर हुनकर हुनक ओहि एगो एकटा छलीह छलि छल रहनि रहथि बहुत यही वही घर किस कहां मिनट इतने इतना
     हूं हु खुद am myself हेलो हैलो नमस्ते नमस्कार प्रणाम सलाम hello hi hey namaste test testing टेस्ट टेस्टिंग हसबैंड हस्बैंड वाइफ फादर मदर ब्रदर सिस्टर डॉटर unknown
+    पतिदेव मिस्टर mister hubby डैडी डैड daddy मम्मी मम्मा परदादा परदादी ग्रैंडफादर ग्रैंडमदर बच्चों इनके इसके इनको किसके किसकी हमहीं हमीं पूर्वज पूर्वजों पुरखे पुरखों धन्यवाद शुक्रिया thanks
     इंतकाल इन्तकाल इंतेकाल इन्तेकाल फौत एक्सपायर expire बीवी उसको उनको हमको हमें मुझे सो थे मैंने हमने उसने उन्होंने उसने ज़रा जरा रुकिए रुको थोड़ा देर पानी चाय मने अपन कुछ सिर्फ़ केवल बाक़ी लेकिन मगर हिस्सा हिस्से मिलेगा ज़रूरत लिखना लिखने मत हटा हटाओ छोड़ छोड़िए छोड़ो जोड़ बोलिए बोलो बोला बताइए बताओ कहा दोबारा अरे कैसे कब कितना कितनी कितने किसको किसका`));
   // These belong to the name when the next word says so: माता प्रसाद, छोटे लाल.
   const JOINS = { माता: /^(प्रसाद|दीन|बदल|शरण|दयाल|भीख)/, छोटे: /^(लाल|lal)/, बडे: /^(लाल|lal)/, कुल: /^भूषण/, kul: /^bhushan/ };
@@ -208,21 +212,27 @@
   }
   // "मैं कमला देवी मेरे पति गुज़र गए": he has died, not she. Such a death is left out here; who is living is asked later.
   const THEIRS = new RegExp(` (मेरा|मेरी|मेरे|हमार|हमारा|हमारी|हमारे|उसका|उसकी|उसके|उनका|उनकी|उनके|इनका|इनकी|इनके|ओकर|उनकर|का|की|के|my|our|his|her|their|s) (${FEMALE}|${MALE}|मरद|बच्चा|बच्चे|child|baby)( (जी|भी|तो|ही|अब|पहले|बहुत|पिछले|साल|में|has|have|had|is|was|also|already|\\d+))*(${DEAD.source})`, 'g');
+  // "गीता के पति का देहांत हो गया", "Geeta husband died", "सुरेश पिता स्वर्गीय रामलाल", "सुरेश है बाकी सब मर गए", "सुरेश का देहांत नहीं हुआ": the person named has not died.
+  const NOT_DEAD = / (देहांत|देहान्त|निधन|मृत्यु|मौत|स्वर्गवास|इंतकाल|इन्तकाल|expire|एक्सपायर) (तो |भी |ही |अभी |अब )*(नहीं|नही|ना|नइखे|नै) (हु|हो|भइल|भेल)\S*| (गुजरे|मरे|मरल|मुअल|मरा) (तो |भी |ही )*(नहीं|नही|नइखन|नइखे)(?= )| (नहीं|नही) (गुजरे|मरे|मरा)(?= )| (not|never|hasn t|isn t|didn t) (yet |been )?(dead|died|die|expired?|passed)(?= )/g;
+  const OTHERS_DEAD = new RegExp(`(?: (?:जिसका|जिसकी|जिसके|जिनका|जिनकी|जिनके|whose|उसका|उसकी|उसके|उनका|उनकी|उनके|का|की|के|my|his|her|their|s))? (?:पति|पत्नी|घरवाला|घरवाली|मरद|मेहरारू|पिता|पिताजी|मां|सास|ससुर|बेटा|बेटे|बेटी|लडका|लडकी|बच्चा|husband|wife|father|mother|son|daughter|child)(?: (?:जी|का|की|के|को|से|भी|तो|ही|अब|पहले|बहुत|पिछले|\\S+ साल|साल|\\S+ महीने|में|एक्सीडेंट|दुर्घटना|बीमारी|बीमार|कैंसर|होकर|has|have|had|is|was|also|already|\\d+))*(?:${DEAD.source})`, 'g');
+  const PAPERS = / (पिता|पिताजी|पति|पुत्र|पुत्री|पत्नी|वल्द|father|husband|son of|daughter of|wife of) (जी |the )?(स्वर्गीय|स्व|late)(?= )| (स्वर्गीय|स्व|late) (\S+ ){1,3}(का|की|के|s) (बेटा|बेटे|बेटी|पुत्र|son|daughter)(?= )/g, THE_REST = new RegExp(` (?:बाकी|सब|सभी|rest|others?|all)(?: (?:लोग|भाई|बहन|बच्चे|सब|तो|भी|अब|are|have|has|were|others))*(?:${DEAD.source})`, 'g');
+  // The same without "मेरे": "मैं सुरेश पिताजी गुज़र गए", "गीता पति नहीं रहे", "सुरेश यादव पिता स्वर्गीय रामेश्वर यादव". Nor has the speaker died: "मैं कमला देवी, वो नहीं रहे".
+  const KINS = new RegExp(` (पति|पत्नी|बीवी|घरवाला|घरवाली|मेहरारू|मरद|मालिक|पिता|पिताजी|बाबूजी|बाबुजी|बाउजी|पापा|अब्बा|मां|अम्मा|अम्मी|माई|माता|माताजी|मम्मी|सास|ससुर|दामाद|बहू|husband|wife|father|mother|dad|papa|mom|mummy)( (जी|भी|तो|ही|अब|पहले|बहुत|पिछले|साल|में|का|की|के|को|has|have|had|is|was|also|already|\\d+))*(${DEAD.source})| (पुत्र|पुत्री|son of|daughter of|wife of|s o|d o|w o) (स्वर्गीय|late)(?= )`, 'g'), ME = / (मैं(?! (?:का|की|के) )|हूं|i am|i m|myself) /; // "mai ka naam" is माई, not मैं
   // "अरे हाँ, सबसे छोटी बहन, रेखा, वो नहीं रही" gives रेखा, daughter, dead
   function person(text) {
-    const s = line(text).replace(THEIRS, ' '), a = age(text);
-    return { name: name(text), sex: sex(text) || (a && a.sex) || null, status: DEAD.test(s) ? 'dead' : ALIVE.test(s) ? 'alive' : null, age: a ? a.age : null };
+    const s = [NOT_DEAD, PAPERS, THEIRS, KINS, OTHERS_DEAD, THE_REST].reduce((x, r) => x.replace(r, ' '), line(text)), a = age(text);
+    return { name: name(text), sex: sex(text) || (a && a.sex) || null, status: DEAD.test(s) && !ME.test(s) ? 'dead' : ALIVE.test(s) ? 'alive' : null, age: a ? a.age : null };
   }
   // One answer can name several people: "राकेश, पूजा और विकास". A part that starts with वो or उसकी
   // is about the person before it, so "मीना, वो बचपन में नहीं रही" is one person, not two.
   const PART = /[,।;.]|(?:^|\s)(?:और|फिर|and|then|aur|phir|fir)(?=\s)/i, ABOUT = /^ (वो|वह|ऊ|उ|ओ|उसका|उसकी|उसके|उनका|उनकी|उनके|ओकर|ओकरा|जो|he|she|they|who|his|her) /;
   const parts = (text) => String(text || '').normalize('NFC').split(PART).filter((x) => x && x.trim());
   function people(text) {
-    const out = [], fill = (p, x, sexToo) => { p.status = p.status || x.status || null; if (p.age == null) p.age = x.age == null ? null : x.age; if (sexToo) p.sex = p.sex || x.sex || null; };
+    const out = [], me = new Set(), fill = (p, x, sexToo) => { p.status = p.status || (me.has(p) && x.status === 'dead' ? null : x.status) || null; if (p.age == null) p.age = x.age == null ? null : x.age; if (sexToo) p.sex = p.sex || x.sex || null; };
     let ahead = {};
     for (const part of parts(text)) {
       const x = person(part), about = ABOUT.test(line(part));
-      if (x.name && !(about && out.length)) { fill(x, ahead, true); out.push(x); ahead = {}; }
+      if (x.name && !(about && out.length)) { if (ME.test(line(part))) me.add(x); fill(x, ahead, true); out.push(x); ahead = {}; }
       else if (out.length) fill(out[out.length - 1], x, !about);
       else { fill(x, ahead, true); ahead = x; }
     }
@@ -241,12 +251,17 @@
     const isF = (w) => /^(बेटी|बेटियां|बेटियों|लडकी|लडकियां|लइकी|धिया|बिटिया|पुत्री|पुत्रियां|बहन|बहिन|बहनें|daughters?|girls?|sisters?)$/.test(w || '');
     const isM = (w) => /^(बेटा|बेटे|बेटों|बेटवा|लडका|लडके|लइका|पुत्र|भाई|भाय|भइया|sons?|boys?|brothers?)$/.test(w || '');
     for (const x of all) if (x.next === 'ही' && (isF(x.after) || isM(x.after))) x.next = x.after; // "तीन ही बेटियाँ"
-    const kind = (x) => (isF(x.next) ? 'f' : isM(x.next) ? 'm' : ''), dead = (x, i) => DEAD.test(' ' + t.slice(x.end + 1, all[i + 1] ? all[i + 1].at : t.length).join(' ') + ' ');
+    const kind = (x) => ((isF(x.next) && isM(x.after)) || (isM(x.next) && isF(x.after)) ? '' : isF(x.next) ? 'f' : isM(x.next) ? 'm' : ''), dead = (x, i) => DEAD.test(' ' + t.slice(x.end + 1, all[i + 1] ? all[i + 1].at : t.length).join(' ') + ' ');
     const nums = all.filter((x, i) => !(x.n === 1 && (x.next === 'भी' || x.prev === 'even')) // "एक भी नहीं", "not even one"
-      && !(dead(x, i) && all.slice(0, i).some((y) => y.n >= x.n && (!kind(x) || kind(y) === kind(x))))); // "दो बेटे एक बेटी, एक बेटा नहीं रहा": he is one of the two
+      && !(dead(x, i) && all.slice(0, i).some((y) => y.n >= x.n && (!kind(x) || !kind(y) || kind(y) === kind(x))))); // "दो बेटे एक बेटी, एक बेटा नहीं रहा": he is one of the two
     if (!nums.length) return NO.test(s) || / (ना|न) $|बेऔलाद|निःसंतान|निसंतान/.test(s) ? { n: 0, daughters: 0 } : null;
     let m = null, f = null;
-    for (const x of nums) { if (isM(x.next) && isF(x.after)) continue; if (isF(x.next)) f = (f || 0) + x.n; else if (isM(x.next)) m = (m || 0) + x.n; }
+    const z = nums[nums.length - 1], ahead = nums.length > 1 && nums.every((x) => isM(x.prev) || isF(x.prev)) && !isM(z.next) && !isF(z.next); // "बेटे तीन बेटी एक"
+    for (const x of nums) { const w = ahead ? x.prev : x.next; if (!ahead && ((isM(w) && isF(x.after)) || /^(पुता|पूता)$/.test(x.after))) continue; if (isF(w)) f = (f || 0) + x.n; else if (isM(w)) m = (m || 0) + x.n; }
+    const sum = nums.length > 1 && nums.find((x) => /^(कुल|टोटल|total|मिलाकर|मिलाके|altogether)$/.test(x.prev || '') && nums.every((y) => y.n <= x.n));
+    if (sum) return { n: sum.n, daughters: f != null && (m == null || m + f === sum.n) ? f : null }; // "पहली से दो, दूसरी से तीन, कुल पाँच"
+    const total = nums.length > 1 && (m == null) !== (f == null) && nums.find((x) => x.n >= (m || f) && !isM(x.next) && !isF(x.next) && (/^(कुल|टोटल|total)$/.test(x.prev) || /^(बच्चे|बच्चा|संतान|children|kids)$/.test(x.next)));
+    if (total) return { n: total.n, daughters: f }; // "दो बेटियाँ हैं, कुल पाँच बच्चे"
     if (m != null && f != null) return { n: m + f, daughters: f };
     if (f != null && nums.length === 1) return { n: f, daughters: f };
     if (f != null && m == null && nums.length === 2 && nums[0].n >= f) return { n: nums[0].n, daughters: f }; // "कुल तीन, उसमें दो बेटी"
@@ -266,8 +281,8 @@
   }
   const same = (a, b) => !!a && !!b && split(a).join(' ') === split(b).join(' ');
 
-  // Nine or more digits together look like a bank, Aadhaar or phone number, however they are spaced. Those are never kept. A list of years is.
-  const ID = /\d(?:[\s,.\/_–—-]{0,3}\d){8,}/g, isYear = (x) => x.length === 4 && +x >= 1850 && +x <= 2100;
+  // Nine or more digits together look like a bank, Aadhaar or phone number, whatever signs or spaces stand between them, or "और" and "फिर". Those are never kept. A list of years is.
+  const ID = /\d(?:[^\d\p{L}\p{M}]{0,6}\d){8,}|\d{4}(?:\s+(?:और|फिर|aur|phir|fir|and|then)\s+\d{4}){2,}/gu, isYear = (x) => x.length === 4 && +x >= 1850 && +x <= 2100;
   const isId = (m) => { const g = m.split(/\D+/); return !g.every(isYear) && (g.join('').length > 11 || g.some((x) => x.length > 2 && !isYear(x))); };
   function hideIds(text) {
     const s = String(text || ''), t = digits(s).replace(ID, (m) => (isId(m) ? '••••' : m));
@@ -306,5 +321,5 @@
   const num = (n, l) => (l === 'en' ? EN : HI)[n] || String(n);
   const nth = (n, l, she) => { const x = l === 'en' ? ENTH[n] || n + 'th' : HITH[n] || n + 'वें'; return she && l !== 'en' ? x.replace(/े$/, 'ी').replace(/ें$/, 'ीं') : x; }; // तीसरे, or तीसरी for a sister
 
-  VV.words = { distance, ALIVE, YES, STOP, norm, split, line, numbers, year, yesNo, living, allRight, another, sex, sexOfName, nameWords, small, name, age, person, people, plain, count, heard, same, hideIds, latin, num, nth, DEAD, NO };
+  VV.words = { distance, ALIVE, YES, STOP, norm, split, line, numbers, year, yesNo, living, allRight, another, sex, sexOfName, nameWords, small, name, age, person, people, plain, count, heard, same, hideIds, latin, num, nth, DEAD, NOT_DEAD, NO };
 })(typeof globalThis !== 'undefined' ? globalThis : this);

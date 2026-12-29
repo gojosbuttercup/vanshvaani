@@ -13,13 +13,18 @@
       use('dictation').then((d) => {
         V.hears = !!d;
         if (d) {
+          let leaving = 0, up = false; // a cancelled session still sends its last words, even after the microphone is pressed again: they belong to nobody
           ears = {
             start: (lang) => d.start(plainLanguage ? undefined : { language: lang }).catch((e) => finish(e && e.code)), // straight from the click
             stop: () => d.stop().catch(() => {}),
+            drop: () => { leaving++; up = false; d.stop().catch(() => {}).then(() => { leaving--; }); },
           };
-          d.onPartial(({ text }) => handlers && handlers.partial(text));
-          d.onFinal(({ text }) => handlers && handlers.final(text));
-          d.onState(({ state, reason }) => { if (state === 'idle') finish(reason); else if (state === 'listening' && handlers) handlers.ready(); });
+          d.onPartial(({ text }) => !leaving && handlers && handlers.partial(text));
+          d.onFinal(({ text }) => !leaving && handlers && handlers.final(text));
+          d.onState(({ state, reason }) => {
+            if (leaving) return;
+            if (state === 'idle') { if (up) finish(reason); up = false; } else { up = true; if (state === 'listening' && handlers) handlers.ready(); }
+          });
         }
         V.change();
       });

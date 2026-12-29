@@ -21,7 +21,7 @@
   const kids = (c, id) => live(c).filter((p) => p.parents.includes(id));
   const spouses = (c, id) => { const p = get(c, id); return p ? p.spouses.map((s) => get(c, s)).filter(Boolean) : []; };
   // A number like "हम तीन भाई हैं" is about the sons only: a sister does not make it wrong.
-  const onlySons = (said) => { const s = W.norm(said); return /भाई|भाय|भइया|बेटे|बेटा|लडके|brother|\bsons?\b/.test(s) && !/बहन|बहिन|बेटी|बेटियां|लडकी|बच्चे|बच्चा|संतान|sister|daughter|child|sibling/.test(s); };
+  const onlySons = (said) => { const s = W.line(said); return W.numbers(said).some((x) => /^(भाई|भाय|भइया|बेटे|बेटों|बेटा|बेटवा|लडके|लडका|brothers?|sons?)$/.test(/^(गो|ठो|टा|ही|सगे|छोटे|बडे|younger|elder|more|other)$/.test(x.next) ? x.after : x.next)) /* "चार थे, बेटा" is said to the listener */ && !/बहन|बहिन|बेटी|बेटियां|लडकी|बच्चे|बच्चा|संतान|sister|daughter|child|sibling/.test(s); };
   const counted = (c, id) => { const m = c.claims[id]; return kids(c, id).filter((k) => !(m && m.daughters == null && onlySons(m.said) && k.sex === 'f')); };
   const minor = (p) => p.status !== 'dead' && (p.adult === false || (p.age != null && p.age < P().adultAge));
 
@@ -213,7 +213,7 @@
   }
   // Family members the story did not place: ask whose child each one is.
   function* strays(c, o) {
-    const near = (p) => o.parents.includes(p.id) || p.parents.some((x) => o.parents.includes(x)) || p.spouses.some((x) => o.parents.includes(x));
+    const near = (p) => o.parents.includes(p.id) || p.parents.some((x) => o.parents.includes(x)) || p.spouses.some((x) => o.parents.includes(x) || (get(c, x) && inTree(c, get(c, x)))); // the wife's other husband is not somebody's lost child
     for (const p of others(c)) if ((p.name || p.latin) && !p.kin && !near(p) && !c.asked['place:' + p.id])
       yield make(c, 'place', 'choice', 'place:' + p.id, p, null, { quote: p.said || '', options: [...[o, ...kids(c, o.id)].slice(0, 9).map((x) => ({ v: x.id, hi: label(c, x, 'hi'), en: label(c, x, 'en') })), P().options.none] });
   }
@@ -273,14 +273,14 @@
       }
       case 'heard': case 'readback': case 'fixName':
         if (val === true) { live(c).forEach((x) => { x.confirmed = true; }); c.fix = false; }
-        else if (val && val.add) { done = false; c.fix = false; born(c, p, val.add, S); const cl = c.claims[p.id], n = counted(c, p.id).length; if (cl && cl.n < n) { cl.was = cl.was || cl.n; cl.n = n; } } // remembered at the end
+        else if (val && val.add) { done = false; c.fix = false; born(c, p, val.add, S); const cl = c.claims[p.id], n = counted(c, p.id).length; if (cl && cl.n < n) { cl.was = cl.was || cl.n; cl.n = n; cl.more = true; } } // remembered at the end
         else { done = false; if (val && val.rename) { for (const r of val.rename) { const x = get(c, r.id); if (x) { x.was = x.name; x.name = r.name; x.latin = r.latin || null; } } c.fix = false; } else c.fix = true; }
         break;
       case 'died': dead(p, val); break;
       case 'count': c.claims[p.id] = { n: val.n, daughters: val.daughters == null ? null : val.daughters, from: 'asked', said: S }; break;
       case 'first': case 'first1': case 'firstKnown': case 'next': case 'missingSib': case 'missingSib1': case 'missingKid': case 'missingKid1': {
         const cl = c.claims[p.id];
-        if (val.people) { born(c, p, val.people, S); if (cl && cl.n < counted(c, p.id).length) cl.n = counted(c, p.id).length; }
+        if (val.people) { born(c, p, val.people, S); if (cl && cl.n < counted(c, p.id).length) { cl.n = counted(c, p.id).length; cl.more = true; } }
         else { cl.was = cl.was || cl.n; cl.n = val.none ? counted(c, p.id).length : Math.max(val.n, counted(c, p.id).length); done = !!val.none; } // fewer than first said: corrected, and noted for the officer
         break;
       }
@@ -307,6 +307,7 @@
         if (f) { f.name = val.name; f.latin = val.latin || null; } else { const m = parentsOf(c, p.id).filter((x) => x.sex === 'f').map((x) => x.id); p.parents = [add(c, Object.assign(facts(val, S), { sex: 'm' })).id, ...m].slice(0, 2); }
         break;
       }
+      case 'familyM': case 'familyF': case 'family': case 'married': if (val && val.childless) c.claims[p.id] = { n: 0, daughters: 0, from: 'asked', said: S }; break; // no children, but the wife or husband is still asked about
       case 'marriages': if (!val && c.flags.marriages && c.flags.marriages.v) break; // someone else on the tree married again
       case 'will': case 'dispute': c.flags[q.ask] = { v: val, said: S }; break;
       case 'nextgen': c.expand = val; break;
@@ -319,7 +320,7 @@
   const onlyOne = (m) => (m.daughters == null ? (onlySons(m.said) ? 0 : null) : m.daughters);
   function settle(c, p) {
     const m = p && c.claims[p.id], d = m ? onlyOne(m) : null;
-    if (d == null) return;
+    if (d == null || (m.daughters == null && m.more)) return; // "दो बेटे", and one more remembered later: that may be a sister, so it is asked
     const all = counted(c, p.id), open = all.filter((k) => !k.sex), f = all.filter((k) => k.sex === 'f').length, sons = all.filter((k) => k.sex === 'm').length;
     if (all.length !== m.n || !open.length) return;
     if (f === d) open.forEach((k) => { k.sex = 'm'; }); else if (sons === m.n - d) open.forEach((k) => { k.sex = 'f'; });

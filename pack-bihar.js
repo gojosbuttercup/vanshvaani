@@ -107,6 +107,7 @@
       daughterIs: { hi: 'बेटी का नाम {list}। क्या यह ठीक है?', en: 'A daughter called {list}. Is that right?' },
       names2: { hi: 'क्या ये नाम सही हैं: {list}?', en: 'Are these the names: {list}?' },
       oneName: { hi: 'क्या यह एक ही बच्चे का नाम है: {name}? अलग-अलग हों तो ‘नहीं’ कहिए।', en: "Is this one child's name: {name}? If they are different children, say no." },
+      onePerson: { hi: 'क्या यह एक ही व्यक्ति का नाम है: {name}? अलग-अलग हों तो ‘नहीं’ कहिए।', en: "Is this one person's name: {name}? If they are different people, say no." },
       nameless: { hi: 'यानी एक और बच्चा था, जिसका देहांत हो चुका है। क्या मैंने ठीक समझा?', en: 'So there was one more child, who has died. Did I get that right?' },
       nameless2: { hi: 'यानी एक और बच्चा था, जिसका नाम नहीं पता। क्या मैंने ठीक समझा?', en: 'So there was one more child, whose name is not known. Did I get that right?' },
       choice: { hi: 'क्या आपका जवाब ‘{answer}’ है?', en: 'Is your answer “{answer}”?' },

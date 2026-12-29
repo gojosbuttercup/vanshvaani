@@ -7,7 +7,7 @@
 
   // mode: 'story' (telling), 'read' (the AI is reading it), 'ask' (questions)
   const S = { c: VV.newCase(), lang: 'hi', mode: 'ask', sample: false, draft: '', notes: [], past: [], marks: [], said: '', live: '', voice: false, typed: false, busy: false, guess: null, found: [], opening: false };
-  let asked = 0, opened = 0, tapped = {}; // when this question appeared, and the last button pressed
+  let asked = 0, opened = 0, closed = 0, tapped = {}; // when this question appeared, and the last button pressed
   let ai = null, aiKnown = false, downloads = null, stopAi = null, quiet = 0;
   const onClaude = !!(window.claude && window.claude.use), canRead = () => !!ai || !aiKnown; // can a whole story be read here?
   const alive = () => VV.issues(S.c).stops.some((s) => s.key === 'ownerAlive');
@@ -23,7 +23,7 @@
     c.added = [];
     Object.assign(S, { c, mode: 'ask', sample: true, past: [], marks: [], draft: '', said: '', notes: [] });
   }
-  const state = () => ({ c: S.c, lang: S.lang, mode: S.mode === 'read' ? 'story' : S.mode, sample: S.sample, draft: W.hideIds(S.draft).text });
+  const state = () => ({ c: S.c, lang: S.lang, mode: S.mode === 'read' ? 'story' : S.mode, sample: S.sample, draft: W.hideIds(S.draft).text, copied: !!S.copied });
   function keep() { try { if (S.sample) sessionStorage.removeItem(KEY); else sessionStorage.setItem(KEY, JSON.stringify(state())); localStorage.setItem(KEY + '-lang', S.lang); } catch (e) { /* storage is off: the draft just lives in the page */ } }
   function wipe() { // on a shared tablet, nothing of the last family may stay, not even in hidden parts of the page
     for (const id of ['live', 'body', 'log', 'person', 'done']) $(id).textContent = '';
@@ -35,7 +35,7 @@
   const fresh = (before, after) => { const had = new Set(VV.issues(before).stops.map((s) => s.key)); return VV.issues(after).stops.filter((s) => !had.has(s.key)).map((s) => Object.assign({ warn: true }, s)); };
   const drop = () => { clearTimeout(quiet); V.cancel(); S.live = ''; S.opening = false; }; // whoever pressed a button is not speaking: forget what the microphone is still hearing
   function step(c, notes) { drop(); S.past.push(S.c); const more = fresh(S.c, c); S.c = c; S.notes = [...(notes || []).filter(Boolean), ...more]; S.marks = []; S.guess = null; S.said = ''; S.draft = ''; S.sample = S.sample && S.past.length < 400; keep(); }
-  function next() { asked = Date.now(); const Q = q(); render(); $('live').textContent = S.mode !== 'ask' ? '' : S.guess ? say(S.guess.back) : [...S.notes.map(say), Q ? say(Q.text) : t(alive() ? 'stopTitle' : 'doneTitle')].join(' '); if ($('ask').getBoundingClientRect().top < -30) $('ask').scrollIntoView({ block: 'start' }); talk(); } // the new question is always in view
+  function next() { asked = Date.now(); const Q = q(); render(); $('live').textContent = S.mode !== 'ask' ? '' : S.guess ? [...S.notes, S.guess.back].map(say).join(' ') : [...S.notes.map(say), Q ? say(Q.text) : t(alive() ? 'stopTitle' : 'doneTitle')].join(' '); if ($('ask').getBoundingClientRect().top < -30) $('ask').scrollIntoView({ block: 'start' }); talk(); } // the new question is always in view
   function apply(Q, val, said, extra) {
     let c = VV.answer(S.c, Q, val, said), notes = [VV.ack(Q, val)];
     if (extra && extra.leave) for (const id of c.added) { const p = VV.get(c, id), r = VV.reply(c, p.sex === 'f' ? 'keep' : 'keepAny', p); c = VV.aside(VV.keep(c, p, said), '', r); notes.push(r); }
@@ -43,21 +43,21 @@
   }
   // An Aadhaar or bank number is taken out before anything else sees the words, and the person is told not to say it.
   // "Is your answer no?" "Yes, there was none." That agrees, although it holds a "no".
-  const agrees = (g, Q, text) => { const s = W.line(text), r = VV.parse(S.c, Q, text), v = g.val; return /^ (जी |अरे )?(हां|हं|yes|yeah|yep) /.test(s) && W.NO.test(s) && !/गलत|सही|ठीक|wrong|right|correct/.test(s) && ((!!r && r.val != null && JSON.stringify(r.val) === JSON.stringify(v)) || (!!(v && v.not) && W.DEAD.test(s) && !W.ALIVE.test(s))); };
   async function submit(text) {
     const id = W.hideIds(text);
     if (!id.hidden) return take(text);
     const rest = id.text.replace(/[\s,]*•+/g, ' ').trim(), no = VV.reply(S.c, 'noId');
     if (W.split(rest).every((w) => W.STOP.has(w)) && !/ (हां|हं|नहीं|नही|ना|yes|yeah|no) /.test(W.line(rest))) { Object.assign(S, { draft: '', said: '', guess: null, notes: [no] }); return next(); }
-    await take(rest); S.notes = [no, ...S.notes]; next();
+    await take(rest, true); S.notes = [no, ...S.notes]; next();
   }
-  async function take(text) {
+  async function take(text, cut) { // cut: a number was taken out of it
     const Q = q(); text = text.trim();
     if (!text || S.busy) return;
     if (S.guess && Q) { // a number or name that was not in the question is a new answer: "पाँच थे", "सीता देवी है"
-      const y = agrees(S.guess, Q, text) || W.allRight(text), b = S.guess.back, had = [...W.split(b.hi), ...W.split(b.en)], nums = W.numbers(b.hi).map((x) => x.n);
+      const y = VV.agrees(S.c, Q, S.guess, text), b = S.guess.back, had = [...W.split(b.hi), ...W.split(b.en)], nums = W.numbers(b.hi).map((x) => x.n);
       const other = W.numbers(text).some((x) => !nums.includes(x.n)) || W.people(text).some((p) => W.split(p.name).some((w) => !had.includes(w)));
-      if (y != null && !other && W.split(text).length < 6) return acts[y ? 'guessyes' : 'guessno']();
+      if (y === 'each') { S.guess = null; apply(Q, { no: true }, text); S.notes = [VV.both(VV.pack.say.each)]; return next(); }
+      if (y === 'yes' || (y != null && !other && W.split(text).length < 6)) return acts[y ? 'guessyes' : 'guessno']();
       S.guess = null;
     }
     if (!Q) return render();
@@ -73,10 +73,11 @@
     if (r && r.known) { S.notes = [VV.both(VV.pack.say.known, { name: r.known })]; S.draft = S.said = ''; return next(); }
     if (r && r.skip && r.sure !== false) return acts.skip(r.unnamed);
     if (r && r.leave && !r.val && (r.sure !== false || !ai)) {
-      const words = W.split(text), p = VV.live(S.c).find((x) => x.name && words.some((w) => w === W.split(x.name)[0] || w === W.split(x.latin || '')[0])) || (/^(child|daughters|count)$/.test(Q.kind) || Q.about === S.c.owner || W.sex(text) || W.people(text).length ? null : VV.get(S.c, Q.about)), x = p ? VV.reply(S.c, p.sex === 'f' ? 'keep' : 'keepAny', p) : VV.both(VV.pack.say.keepWho); // "don't write her name", before she was named, is not about the father
+      const words = W.split(text), p = VV.live(S.c).find((x) => x.name && words.some((w) => w === W.split(x.name)[0] || w === W.split(x.latin || '')[0])) || (/^(child|daughters|count|spouse)$/.test(Q.kind) || /^(family|married)/.test(Q.ask) || Q.about === S.c.owner || W.sex(text) || W.people(text).length ? null : VV.get(S.c, Q.about)), x = p ? VV.reply(S.c, p.sex === 'f' ? 'keep' : 'keepAny', p) : VV.both(VV.pack.say.keepWho); // "don't write her name", before she was named, is not about the father
       S.past.push(S.c); S.c = VV.aside(VV.keep(S.c, p, text), text, x); S.notes = [x]; S.draft = S.said = ''; keep(); return next();
     }
-    if (r && r.sure) { apply(Q, r.val, text, r); return next(); }
+    const label = cut && r && r.val && [r.val, ...(r.val.people || [])].some((x) => x.name && !/\s/.test(x.name)); // one word beside a number may be "फ़ोन" or "UID", not a person: say it back
+    if (r && r.sure && !label) { apply(Q, r.val, text, r); return next(); }
     let heardIt = false; // did the AI read it and find no answer?
     if (ai) { // too long or unclear for the simple reader
       S.busy = true; S.said = text; S.draft = ''; render();
@@ -100,7 +101,7 @@
     if (!heardIt && r && r.val && r.val.no) { apply(Q, r.val, text, r); S.notes = [VV.both(VV.pack.say.each)]; return next(); } // somebody has died, but not clear who
     const back = heardIt || !r ? null : r.skip ? VV.both(VV.pack.echo.choice, (l) => ({ answer: VV.ui[l].dontKnow })) : r.val != null ? VV.echo(S.c, Q, r.val) : null; // never write down something uncertain unasked
     if (back) { Object.assign(S, { guess: { val: r.val, skip: r.skip, said: text, back, leave: r.leave, long, names: r.val && r.val.people }, said: '', draft: '', notes: [] }); return next(); }
-    const who = Q.kind === 'name' && W.sex(text) && !W.numbers(text).length && W.split(text).length < 6; // "मेरे पति का"
+    const who = /^(name|spouse)$/.test(Q.kind) && W.sex(text) && !W.numbers(text).length && W.split(text).length < 10; // "मेरे पति के नाम पर है", "मुन्ना की माँ"
     S.said = ''; S.draft = who ? '' : text; S.notes = [VV.both(who ? VV.pack.say.needName : VV.pack.say.unclear)];
     next();
   }
@@ -151,7 +152,7 @@
   function talk() { // reads the app's words aloud once the person has started using their voice
     if (!S.voice || S.mode !== 'ask' || !V.can(S.lang)) return;
     const Q = q(), quote = Q && Q.quote ? t('quote', { q: Q.quote }) : '';
-    if (S.guess && Q) return V.say(say(S.guess.back), S.lang);
+    if (S.guess && Q) return V.say([...S.notes, S.guess.back].map(say).join(' '), S.lang); // with whatever went wrong first: no internet, no microphone
     const stops = Q ? [] : VV.issues(S.c).stops; // at the end every stop is read out, so the newest one is not read twice
     V.say([...S.notes.filter((n) => Q || !n.warn).map(say), quote, Q ? say(Q.text) : alive() ? '' : say(VV.pack.say[stops.length ? 'doneFirst' : 'done']), ...stops.map(say)].filter(Boolean).join(' '), S.lang);
   }
@@ -306,21 +307,23 @@
     opened = Date.now(); deaf(); if (!d.open) d.showModal();
     if (as) $('pname').focus();
   }
+  // A change by hand must not lose what was typed or tapped for the question that is still open.
+  function byHand(c) { const a = q() || {}, { draft, marks } = S; step(c); const b = q() || {}; if (a.key === b.key) S.draft = draft; if (a.of && a.of === b.of) S.marks = marks.filter((id) => b.ids.includes(id)); }
   function savePerson(f) {
     const id = f.dataset.id, as = f.dataset.as, val = (n) => { const e = f.querySelector(`[name=${n}]:checked`); return e && e.value ? e.value : null; }, typed = W.hideIds($('pname').value), name = typed.text.replace(/[\s,]*•+/g, '').trim() || null, status = val('status'), y = +$('pyear').value;
     const d = { name, sex: val('sex'), status, died: status === 'dead' && y >= 1850 && y <= VV.thisYear ? y : null, about: false };
-    const young = $('pyoung').checked, was = as ? null : VV.get(S.c, id), at = (q() || {}).key, draft = S.draft;
+    const young = $('pyoung').checked, was = as ? null : VV.get(S.c, id), at = (q() || {}).key;
     if (was && d.died === was.died) d.about = !!was.about; // the year was not touched, so a guess stays a guess
     if (!was || young !== VV.minor(was)) { d.adult = young ? false : was ? true : null; if (was && was.age != null && young === false) d.age = null; }
-    if (as) { if (name || d.sex) step(VV.attach(S.c, id, as, d)); } else step(VV.edit(S.c, id, d));
-    if ((q() || {}).key === at) S.draft = draft; // the same question is still open, so is what was typed for it
-    S.notes = [...(typed.hidden ? [VV.reply(S.c, 'noId')] : []), ...S.notes.filter((n) => n.warn)]; render();
+    if (as) { if (name || d.sex) byHand(VV.attach(S.c, id, as, d)); } else byHand(VV.edit(S.c, id, d));
+    S.notes = [...(typed.hidden ? [VV.reply(S.c, 'noId')] : []), ...S.notes.filter((n) => n.warn)]; moved(at);
   }
+  const moved = (at) => (S.notes.length || (q() || {}).key !== at ? next() : render()); // a correction on a card may bring another question or a warning: that is said aloud and announced too
   function confirmErase() {
     if (S.sample || (!VV.live(S.c).length && !S.draft)) { wipe(); return next(); }
     const d = $('sure');
     d.innerHTML = `<h2 id="stitle">${esc(t('eraseQ'))}</h2><p>${esc(t('eraseSub'))}</p><div class="acts" style="margin-top:16px"><button type="button" class="go" data-act="erase">${esc(t('erase'))}</button><button type="button" data-act="keepit" autofocus>${esc(t('cancel'))}</button></div>`;
-    deaf(); d.showModal();
+    opened = Date.now(); deaf(); d.showModal();
   }
   function tell(k) { set('done', t(k)); setTimeout(() => { if ($('done').textContent === t(k)) set('done', ''); }, 6000); }
 
@@ -329,30 +332,34 @@
     val: (v, b) => { const Q = q(); if (!Q) return; S.typed = false; apply(Q, JSON.parse(v), b.textContent); next(); },
     mark: (v) => { S.marks = S.marks.includes(v) ? S.marks.filter((x) => x !== v) : [...S.marks, v]; S.typed = false; render(); const b = document.querySelector(`[data-act=mark][data-v="${CSS.escape(v)}"]`); if (b) b.focus({ preventScroll: true }); },
     guessyes: () => { const g = S.guess; S.guess = null; if (g.skip) return acts.skip(); apply(q(), g.val, g.said, g); if (g.long) S.notes.push(VV.both(VV.pack.say.oneAtATime)); next(); },
-    guessno: () => { const g = S.guess; S.draft = g.said; S.guess = null; drop(); S.notes = g.names ? [VV.both(VV.pack.say.apart)] : []; next(); },
+    guessno: () => { const g = S.guess, Q = q(); S.draft = g.said; S.guess = null; drop();
+      if (Q && Q.ask === 'fixName' && g.val && g.val.rename) { const val = { add: g.val.rename.map((r) => ({ name: r.name })) }; S.guess = { val, said: g.said, back: VV.echo(S.c, Q, val) }; S.notes = []; return next(); } // not instead of Kundan: then perhaps somebody who was left out
+      S.notes = g.names ? [VV.both(VV.pack.say.apart)] : []; next(); },
     skip: (unnamed) => { const Q = q(); if (!Q) return; if (Q.ask === 'owner') { S.notes = [VV.both(VV.pack.say.needOwner)]; S.draft = S.said = ''; } else step(VV.skip(S.c, Q, unnamed === true)); next(); }, // without the owner there is no tree to draw
     back: () => { drop(); const have = S.c.have; S.c = S.past.pop() || S.c; for (const p of VV.issues(S.c).papers) if (p.key in have) S.c.have[p.key] = have[p.key]; S.c.added = []; S.notes = []; S.marks = []; S.guess = null; S.draft = S.said = ''; keep(); V.hush(); next(); },
     hear: () => { S.voice = true; talk(); }, hush: () => { V.hush(); },
     draw: () => readStory(), one: () => oneByOne(), halt: () => { if (stopAi) stopAi.abort(); },
-    sample: () => { sample(); keep(); render(); }, file: () => { $('file').scrollIntoView({ behavior: 'smooth' }); $('file').focus({ preventScroll: true }); },
+    sample: () => { if (S.draft.trim() && !S.sample) return confirmErase(); drop(); sample(); keep(); next(); }, file: () => { deaf(); $('file').scrollIntoView({ behavior: 'smooth' }); $('file').focus({ preventScroll: true }); },
     gap: () => { $('ask').scrollIntoView({ block: 'start', behavior: 'smooth' }); if ($('answer')) $('answer').focus({ preventScroll: true }); },
     person: (v) => openPerson(v), addchild: (v) => openPerson(v, 'child'), addspouse: (v) => openPerson(v, 'spouse'),
-    takeoff: (v) => { $('person').close(); step(VV.remove(S.c, v)); render(); },
+    takeoff: (v) => { const at = (q() || {}).key; $('person').close(); byHand(VV.remove(S.c, v)); moved(at); },
     erase: () => { $('sure').close(); wipe(); next(); }, keepit: () => $('sure').close(),
   };
   document.addEventListener('click', (e) => {
+    const soon = V.guard == null ? 700 : V.guard;
+    if (e.target.closest('dialog') && Date.now() - opened < soon) return e.preventDefault(); // nor change anything on a card that has only just opened under the finger
     const b = e.target.closest('button'); if (!b) return;
     // The second tap of a shaky hand must not answer a question nobody has read yet. Typing and the microphone cannot do that.
-    const now = Date.now(), act = b.dataset.act === 'hush' ? 'hear' : b.dataset.act || b.id, key = act + '|' + b.dataset.v, soon = V.guard == null ? 700 : V.guard;
-    if (b.closest('#person') && now - opened < soon) return e.preventDefault(); // nor press a button on a name card that has only just opened under the finger
-    if (act && b.closest('#ask') && ((act !== 'mic' && now - asked < soon) || (key === tapped.key && now - tapped.at < soon))) return e.preventDefault();
+    const now = Date.now(), act = b.dataset.act === 'hush' ? 'hear' : b.dataset.act || b.id, key = act + '|' + b.dataset.v;
+    if (!b.closest('dialog') && now - closed < soon) return e.preventDefault(); // nor press what lies under a name card that has only just closed
+    if (act && ((b.closest('#ask') && act !== 'mic' && now - asked < soon) || ((b.closest('#ask') || act === 'lang') && key === tapped.key && now - tapped.at < soon))) return e.preventDefault();
     tapped = { key, at: now };
     if (b.id === 'mic') return mic(); // nothing before this: the microphone needs the click itself
     if (b.dataset.act && acts[b.dataset.act]) return acts[b.dataset.act](b.dataset.v, b);
     if (b.id === 'lang') { V.hush(); S.lang = S.lang === 'hi' ? 'en' : 'hi'; keep(); next(); }
     if (b.id === 'fresh') confirmErase();
     if (b.id === 'save') downloads({ filename: 'VanshVaani draft.html', data: VV.fileDoc(S.c, S.lang) }).then(() => tell(onClaude ? 'saved' : 'savedHere'), (x) => { if (!x || x.code !== 'declined') tell('notSaved'); });
-    if (b.id === 'copy') navigator.clipboard.writeText(VV.fileText(S.c, S.lang)).then(() => { S.copied = !S.sample; tell('copied'); }, () => tell('notCopied'));
+    if (b.id === 'copy') navigator.clipboard.writeText(VV.fileText(S.c, S.lang)).then(() => { S.copied = !S.sample; keep(); tell('copied'); }, () => tell('notCopied'));
   });
   document.addEventListener('submit', (e) => {
     e.preventDefault();
@@ -360,12 +367,13 @@
     if (f.dataset.form === 'answer') { drop(); S.said = ''; S.typed = true; S.draft = $('answer').value; submit(S.draft); }
     if (f.dataset.form === 'person') { $('person').close(); if (!e.submitter || e.submitter.value === 'save') savePerson(f); }
   });
-  document.addEventListener('input', (e) => { if (e.target.id === 'answer' || e.target.id === 'story') { S.draft = e.target.value; readyToDraw(); } });
+  document.addEventListener('input', (e) => { if (e.target.id === 'answer' || e.target.id === 'story') { S.draft = e.target.value; closed = 0; readyToDraw(); } });
   document.addEventListener('change', (e) => {
     const x = e.target;
     if (x.dataset.have) { S.c.have[x.dataset.have] = x.checked; keep(); x.closest('section').querySelector('h3').textContent = t(VV.issues(S.c).papers.every((p) => p.have) ? 'papersDone' : 'papers'); }
     if (x.name === 'status') { $('pyearrow').hidden = $('pyear').disabled = x.value !== 'dead'; $('pyoungrow').hidden = x.value === 'dead'; }
   });
+  for (const id of ['person', 'sure']) $(id).addEventListener('close', () => { closed = Date.now(); });
   const wide = new ResizeObserver(() => drawTree()); wide.observe($('box'));
 
   // ---- opening -------------------------------------------------------------
@@ -379,7 +387,7 @@
   function start(old) {
     try { S.lang = localStorage.getItem(KEY + '-lang') === 'en' ? 'en' : 'hi'; } catch (e) { /* Hindi */ }
     if (!old || !old.c) try { old = JSON.parse(sessionStorage.getItem(KEY)); } catch (e) { old = null; }
-    if (old && old.c && old.c.v === 2 && Array.isArray(old.c.people)) Object.assign(S, { c: old.c, lang: old.lang === 'en' ? 'en' : 'hi', mode: old.mode === 'story' && canRead() ? 'story' : 'ask', sample: !!old.sample, draft: old.draft || '' });
+    if (old && old.c && old.c.v === 2 && Array.isArray(old.c.people)) Object.assign(S, { c: old.c, lang: old.lang === 'en' ? 'en' : 'hi', mode: old.mode === 'story' && canRead() ? 'story' : 'ask', sample: !!old.sample, draft: old.draft || '', copied: !!old.copied }); // a phone may reload the page while the person is pasting it somewhere
     else sample();
     render();
   }

@@ -53,7 +53,7 @@
   function fit(c, width) {
     for (const cw of [136, 124, 114, 106, 100]) { const t = layout(c, { dir: 'down', cw, ch: cw > 114 ? 66 : 74, gap: 12, level: 44 }); if (t.w <= width) return t; }
     let best = null;
-    for (const cw of [150, 132, 116, 104, 96, 90]) { best = layout(c, { dir: 'across', cw, ch: cw > 120 ? 58 : 74, gap: 10, level: cw > 120 ? 34 : cw > 90 ? 18 : 15 }); if (best.w <= width) return best; }
+    for (const cw of [150, 132, 116, 104, 96, 90]) { best = layout(c, { dir: 'across', cw, ch: cw > 120 ? 66 : 74, gap: 10, level: cw > 120 ? 34 : cw > 90 ? 18 : 15 }); if (best.w <= width) return best; }
     return best;
   }
 
